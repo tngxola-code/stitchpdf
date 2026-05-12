@@ -1,0 +1,3145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Secure, browser-native PDF workspace. Merge, split, and organize PDF files instantly without uploading your data to a server. 100% private." />
+<meta name="keywords" content="merge PDF, split PDF, private PDF tools, browser-native PDF editor, secure PDF workspace" />
+<link rel="canonical" href="https://stitchpdf.com/" />
+
+<meta property="og:type" content="website" />
+<meta property="og:title" content="StitchPDF — Secure Browser-Native PDF Workspace" />
+<meta property="og:description" content="Merge and split PDFs privately in your browser. No login, no uploads, 100% secure." />
+<meta property="og:image" content="https://stitchpdf.com/og-image.jpg" />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="StitchPDF — Secure Browser-Native PDF Workspace" />
+<meta name="twitter:description" content="Merge and split PDFs privately in your browser. No login, no uploads, 100% secure." />
+<meta name="twitter:image" content="https://stitchpdf.com/og-image.jpg" />
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "StitchPDF",
+  "url": "https://stitchpdf.com",
+  "applicationCategory": "UtilityApplication",
+  "operatingSystem": "Any",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "description": "A privacy-first, browser-native PDF tool for merging, splitting, and compressing documents locally."
+}
+</script>
+
+<script defer data-domain="stitchpdf.com" src="https://plausible.io/js/script.js"></script>
+
+<title>StitchPDF — Browser-native PDF workspace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root{
+    --navy:#102b51; --navy-deep:#071a32; --navy-mid:#193b68; --teal:#0eb0aa; --teal-soft:#84d1cd;
+    --fog:#f6fdfd; --white:#fff; --slate:#4a596d; --muted:#8ca0b8; --ghost:#cfd8e4;
+    --danger:#ff7b8a; --warning:#ffc66d; --success:#34d5b7;
+    --panel:rgba(255,255,255,.075); --panel-strong:rgba(255,255,255,.115);
+    --line:rgba(255,255,255,.13); --line-soft:rgba(255,255,255,.08);
+    --shadow:0 24px 80px rgba(0,0,0,.2); --ease:cubic-bezier(.22,1,.36,1);
+  }
+  html{ scroll-behavior:smooth; }
+  body{
+    font-family:'DM Sans',system-ui,sans-serif; background:var(--navy-deep); color:var(--white);
+    -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  }
+  body::before{
+    content:''; position:fixed; inset:0; pointer-events:none; z-index:9999; opacity:.22; mix-blend-mode:screen;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='rgba(255,255,255,0.018)'%3E%3Ccircle cx='2' cy='2' r='1'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  button, input { font:inherit; }
+  button{ border:0; cursor:pointer; }
+  .app{
+    min-height:100vh; position:relative; overflow:hidden;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(14,176,170,.18), transparent 28%),
+      radial-gradient(circle at 8% 24%, rgba(132,209,205,.10), transparent 22%),
+      linear-gradient(180deg,#102b51 0%,#0b2748 48%,#071a32 100%);
+  }
+  .app::before{
+    content:''; position:absolute; inset:0; opacity:.22; pointer-events:none;
+    background-image:linear-gradient(rgba(132,209,205,.055) 1px, transparent 1px),linear-gradient(90deg,rgba(132,209,205,.055) 1px, transparent 1px);
+    background-size:72px 72px; mask-image:radial-gradient(ellipse at 50% 34%, black 18%, transparent 78%);
+  }
+  .cursor-glow{ position:absolute; width:560px; height:560px; border-radius:50%; background:radial-gradient(circle,rgba(14,176,170,.13),rgba(14,176,170,.05) 30%,transparent 72%); filter:blur(42px); transform:translate(-50%,-50%); pointer-events:none; opacity:.78; transition:left .18s ease-out, top .18s ease-out, opacity .25s ease; z-index:0; }
+  nav{
+    height:68px; position:fixed; top:0; left:0; right:0; z-index:50; display:flex; align-items:center; justify-content:space-between; padding:0 28px;
+    border-bottom:1px solid rgba(255,255,255,.06); background:rgba(7,26,50,.44); backdrop-filter:blur(18px);
+  }
+  .brand{ display:flex; align-items:center; gap:12px; font-family:Sora,sans-serif; font-weight:700; font-size:18px; color:#fff; text-decoration:none; }
+  .mark{ width:34px; height:34px; border-radius:10px; display:grid; place-items:center; background:linear-gradient(135deg,var(--teal),var(--teal-soft)); box-shadow:0 12px 28px rgba(14,176,170,.22); }
+  .nav-links{ display:flex; gap:30px; }
+  .nav-links a{ color:rgba(255,255,255,.68); text-decoration:none; font-size:14px; transition:.2s; }
+  .nav-links a:hover{ color:#fff; }
+  .shell{ max-width:1250px; margin:0 auto; padding:104px 28px 70px; position:relative; z-index:2; }
+  .hero{ text-align:center; transition:all .8s var(--ease); }
+  body.workspace-active .hero{ transform:translateY(-18px); }
+  .badge{ display:inline-flex; align-items:center; gap:8px; padding:8px 18px; border:1px solid rgba(14,176,170,.34); border-radius:999px; color:var(--teal-soft); background:rgba(14,176,170,.12); font-size:13px; letter-spacing:.04em; margin-bottom:30px; }
+  .badge::before{ content:''; width:6px; height:6px; border-radius:50%; background:var(--teal); box-shadow:0 0 16px var(--teal); }
+  h1{ font-family:Sora,sans-serif; font-size:clamp(3rem,6vw,5.4rem); line-height:.98; letter-spacing:-.055em; max-width:760px; margin:0 auto; }
+  h1 span{ color:var(--teal-soft); }
+  .hero-sub{ max-width:620px; margin:28px auto 36px; color:rgba(255,255,255,.60); font-size:18px; line-height:1.75; }
+  .float-doc{ position:absolute; width:72px; height:92px; border-radius:12px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12); backdrop-filter:blur(12px); box-shadow:0 22px 70px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.09); pointer-events:none; opacity:.55; }
+  .float-doc::before{ content:''; position:absolute; top:0; left:0; right:0; height:3px; background:var(--teal); border-radius:12px 12px 0 0; }
+  .float-doc::after{ content:''; position:absolute; left:16px; right:16px; bottom:20px; height:4px; border-radius:4px; background:rgba(255,255,255,.15); box-shadow:0 10px 0 rgba(255,255,255,.09), 20px 20px 0 rgba(255,255,255,.06); }
+  .d1{ left:7%; top:24%; animation:floatA 8s ease-in-out infinite; } .d2{ right:8%; top:38%; animation:floatB 9s ease-in-out infinite .5s; } .d3{ left:12%; bottom:18%; animation:floatB 7.5s ease-in-out infinite 1s; } .d4{ right:11%; bottom:15%; animation:floatA 8.5s ease-in-out infinite 1.4s; }
+  @keyframes floatA{ 50%{ transform:translateY(-18px) rotate(2deg); opacity:.85; }} @keyframes floatB{ 50%{ transform:translateY(-14px) rotate(-2deg); opacity:.8; }}
+  .upload-zone{
+    max-width:560px; min-height:190px; margin:0 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:13px; position:relative; overflow:hidden;
+    background:rgba(255,255,255,.075); border:2px dashed rgba(14,176,170,.48); border-radius:28px; box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.08); transition:all .28s var(--ease); transform-style:preserve-3d;
+  }
+  .upload-zone::before{ content:''; position:absolute; inset:0; background:radial-gradient(circle at 50% 40%,rgba(14,176,170,.10),transparent 62%); opacity:.7; pointer-events:none; }
+  .upload-zone.drag-over{ border-color:var(--teal); background:rgba(14,176,170,.11); transform:scale(1.012); }
+  .upload-icon{ width:54px; height:54px; border-radius:16px; display:grid; place-items:center; background:rgba(14,176,170,.18); color:var(--teal-soft); z-index:1; }
+  .upload-title{ font-family:Sora,sans-serif; font-weight:700; font-size:18px; z-index:1; }
+  .upload-hint{ color:rgba(255,255,255,.48); font-size:14px; z-index:1; }
+  .upload-actions{ display:flex; gap:12px; flex-wrap:wrap; justify-content:center; z-index:1; }
+  .primary,.secondary{ border-radius:999px; padding:13px 28px; transition:all .24s var(--ease); will-change:transform; }
+  .primary{ background:linear-gradient(135deg,var(--teal),#70d5ce); color:#061d34; font-weight:700; box-shadow:0 14px 36px rgba(14,176,170,.30); }
+  .secondary{ background:transparent; color:rgba(255,255,255,.72); border:1px solid rgba(255,255,255,.19); }
+  .primary:hover,.secondary:hover{ transform:translateY(-2px); }
+  input[type=file]{ display:none; }
+  .workspace{ display:none; margin:46px auto 0; grid-template-columns:minmax(0,1fr) 360px; gap:22px; max-width:1040px; text-align:left; animation:rise .7s var(--ease); }
+  body.workspace-active .workspace{ display:grid; }
+  @keyframes rise{ from{ opacity:0; transform:translateY(26px); } to{ opacity:1; transform:translateY(0); }}
+  .panel{ background:rgba(255,255,255,.082); border:1px solid rgba(255,255,255,.15); border-radius:28px; box-shadow:0 22px 70px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.08); backdrop-filter:blur(20px); overflow:hidden; }
+  .panel-head{ padding:22px 24px; border-bottom:1px solid rgba(255,255,255,.09); display:flex; justify-content:space-between; gap:18px; align-items:flex-start; }
+  .panel-title{ font-family:Sora,sans-serif; font-size:18px; font-weight:700; }
+  .panel-sub{ color:rgba(255,255,255,.48); font-size:13px; margin-top:4px; }
+  .metric{ color:rgba(255,255,255,.62); font-size:13px; white-space:nowrap; }
+  .file-grid{ padding:14px; display:grid; gap:12px; }
+  .file-card{ position:relative; display:grid; grid-template-columns:34px 58px 1fr auto; gap:14px; align-items:center; padding:14px; min-height:88px; border-radius:18px; background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.08); transition:.24s var(--ease); }
+  .file-card:hover{ transform:translateY(-2px); background:rgba(255,255,255,.075); border-color:rgba(14,176,170,.24); }
+  .file-card.invalid{ border-color:rgba(255,123,138,.45); background:rgba(255,123,138,.055); }
+  .drag-handle{ width:28px; height:36px; display:grid; place-items:center; color:rgba(255,255,255,.32); cursor:grab; }
+  .order-pill{ width:30px; height:30px; border-radius:10px; display:grid; place-items:center; background:rgba(14,176,170,.18); color:var(--teal-soft); font-weight:700; }
+  .thumb{ width:58px; height:72px; border-radius:10px; overflow:hidden; background:rgba(255,255,255,.9); display:grid; place-items:center; box-shadow:0 12px 28px rgba(0,0,0,.14); position:relative; }
+  .thumb canvas{ width:100%; height:100%; object-fit:cover; }
+  .thumb-fallback{ color:#ef4444; font-weight:800; font-size:11px; }
+  .file-name{ font-weight:700; color:#fff; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .file-meta{ display:flex; gap:8px; flex-wrap:wrap; color:rgba(255,255,255,.48); font-size:12px; margin-top:4px; }
+  .file-error{ color:#ffb0ba; font-size:12px; margin-top:6px; }
+  .status{ border-radius:999px; padding:6px 10px; font-size:12px; color:rgba(255,255,255,.70); background:rgba(255,255,255,.10); }
+  .status.good{ color:#9ff3dd; background:rgba(14,176,170,.14); } .status.bad{ color:#ffc0c7; background:rgba(255,123,138,.12); }
+  .file-actions{ display:flex; gap:6px; align-items:center; }
+  .icon-btn{ width:30px; height:30px; border-radius:10px; background:rgba(255,255,255,.08); color:rgba(255,255,255,.58); transition:.2s; }
+  .icon-btn:hover:not(:disabled){ background:rgba(14,176,170,.20); color:#fff; } .icon-btn:disabled{ opacity:.35; cursor:not-allowed; }
+  .workspace-foot{ padding:14px 20px 22px; display:flex; justify-content:space-between; align-items:center; color:rgba(255,255,255,.54); font-size:13px; border-top:1px solid rgba(255,255,255,.07); }
+  .link-btn{ background:transparent; color:var(--teal-soft); padding:6px 0; } .danger{ color:#ffadb7; }
+  .actions-panel{ padding:18px; }
+  .recommend{ border-radius:20px; padding:16px; background:linear-gradient(135deg,rgba(14,176,170,.14),rgba(255,255,255,.045)); border:1px solid rgba(14,176,170,.22); margin-bottom:14px; }
+  .recommend .kicker{ color:var(--teal-soft); font-size:12px; letter-spacing:.09em; text-transform:uppercase; font-weight:800; }
+  .recommend .text{ margin-top:6px; font-weight:700; }
+  .action-group{ margin-top:18px; }
+  .group-title{ color:rgba(255,255,255,.46); font-size:12px; letter-spacing:.11em; text-transform:uppercase; font-weight:800; margin-bottom:10px; }
+  .action-card{ width:100%; display:flex; gap:12px; align-items:center; text-align:left; padding:13px; border-radius:16px; background:rgba(255,255,255,.058); border:1px solid rgba(255,255,255,.085); color:#fff; margin-bottom:9px; transition:.22s var(--ease); }
+  .action-card:hover:not(:disabled), .action-card.active{ background:rgba(14,176,170,.15); border-color:rgba(14,176,170,.32); transform:translateY(-1px); }
+  .action-card:disabled{ opacity:.38; cursor:not-allowed; filter:saturate(.55); }
+  .action-card:disabled .action-title::after{
+    content:'  · Single file only';
+    color:rgba(255,255,255,.32);
+    font-weight:600;
+    font-size:11px;
+  }
+
+  .action-icon{ width:38px; height:38px; border-radius:13px; display:grid; place-items:center; background:rgba(14,176,170,.14); color:var(--teal-soft); flex:0 0 auto; }
+  .action-title{ font-weight:800; } .action-desc{ color:rgba(255,255,255,.48); font-size:12px; margin-top:2px; }
+  .settings{ margin-top:16px; display:none; animation:rise .45s var(--ease); }
+  .settings.active{ display:block; }
+  .field{ border:1px solid rgba(255,255,255,.11); border-radius:18px; padding:14px; background:rgba(255,255,255,.065); margin-bottom:12px; }
+  .label{ color:rgba(255,255,255,.45); font-size:12px; letter-spacing:.08em; text-transform:uppercase; font-weight:800; margin-bottom:8px; }
+  .filename-row{ display:flex; align-items:center; gap:8px; }
+  .filename-row input{ flex:1; background:transparent; color:#fff; border:0; outline:none; font-weight:800; min-width:0; }
+
+  .range-helper{ color:rgba(255,255,255,.45); font-size:11.5px; line-height:1.55; margin-top:8px; }
+
+  .split-builder{ overflow:hidden; }
+  .split-summary{
+    color:rgba(255,255,255,.78); font-weight:800; font-size:13px; line-height:1.45; margin-bottom:12px;
+  }
+  .split-toolbar{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .split-chip{
+    padding:8px 11px; border-radius:999px; background:rgba(14,176,170,.14); color:#a7fff0;
+    border:1px solid rgba(14,176,170,.22); font-size:11.5px; font-weight:900; transition:.2s var(--ease);
+  }
+  .split-chip:hover{ background:rgba(14,176,170,.22); transform:translateY(-1px); }
+  .split-chip.subtle{ background:rgba(255,255,255,.07); color:rgba(255,255,255,.68); border-color:rgba(255,255,255,.12); }
+  .page-strip{
+    max-height:360px; overflow:auto; padding:8px; border-radius:18px; background:rgba(255,255,255,.045);
+    border:1px solid rgba(255,255,255,.08); display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px;
+  }
+  .page-strip::-webkit-scrollbar{ width:8px; }
+  .page-strip::-webkit-scrollbar-thumb{ background:rgba(14,176,170,.26); border-radius:999px; }
+  .page-tile{
+    position:relative; min-height:116px; border-radius:15px; padding:8px; background:rgba(255,255,255,.055);
+    border:1px solid rgba(255,255,255,.09); display:flex; flex-direction:column; align-items:center; gap:7px;
+    cursor:pointer; transition:.22s var(--ease); overflow:hidden;
+  }
+  .page-tile:hover{ transform:translateY(-2px); border-color:rgba(14,176,170,.26); background:rgba(255,255,255,.075); }
+  .page-tile.selected{ background:rgba(14,176,170,.16); border-color:rgba(14,176,170,.46); box-shadow:0 14px 34px rgba(14,176,170,.10); }
+  .page-tile canvas,.page-tile .page-skeleton{
+    width:54px; height:76px; border-radius:8px; background:#fff; box-shadow:0 10px 22px rgba(0,0,0,.18); object-fit:cover;
+  }
+  .page-skeleton{ display:grid; place-items:center; color:#0b2748; font-size:10px; font-weight:900; }
+  .page-number{ font-size:11px; color:rgba(255,255,255,.58); font-weight:800; }
+  .page-tile.selected .page-number{ color:#a7fff0; }
+  .page-check{
+    position:absolute; right:8px; top:8px; width:20px; height:20px; border-radius:50%; display:grid; place-items:center;
+    background:rgba(255,255,255,.12); color:transparent; border:1px solid rgba(255,255,255,.16); font-size:11px; font-weight:900;
+  }
+  .page-tile.selected .page-check{ background:var(--teal); color:#061d34; border-color:var(--teal); }
+  .range-wrap{ margin-top:12px; }
+  .label.mini{ font-size:10px; margin-bottom:6px; }
+  @media(max-width:700px){ .page-strip{ grid-template-columns:repeat(2,minmax(0,1fr)); max-height:300px; } }
+  .range-input{ width:100%; background:transparent; border:0; outline:none; color:#fff; font-weight:800; min-width:0; }
+  .suffix{ color:rgba(255,255,255,.42); }
+  .execute{ width:100%; padding:15px 18px; margin-top:4px; border-radius:999px; background:linear-gradient(135deg,var(--teal),#70d5ce); color:#061d34; font-weight:900; transition:.24s var(--ease); }
+  .execute:disabled{ opacity:.42; cursor:not-allowed; filter:saturate(.4); }
+  .progress-area,.result-area{ display:none; margin-top:14px; border-radius:20px; padding:16px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.09); }
+  .progress-area.active,.result-area.active{ display:block; animation:rise .45s var(--ease); }
+  .bar{ height:6px; border-radius:99px; background:rgba(255,255,255,.12); overflow:hidden; margin:10px 0; }
+  .bar span{ display:block; height:100%; width:0; background:linear-gradient(90deg,var(--teal),#92ece7); border-radius:99px; transition:width .18s linear; }
+  .download-row{ display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
+  .mini-primary,.mini-secondary{ flex:1; min-width:120px; padding:12px; border-radius:14px; text-decoration:none; text-align:center; font-weight:800; }
+  .mini-primary{ background:var(--teal); color:#062033; } .mini-secondary{ background:rgba(255,255,255,.08); color:#fff; }
+  .toast{ display:none; max-width:760px; margin:18px auto 0; padding:13px 16px; border-radius:16px; background:rgba(255,123,138,.10); border:1px solid rgba(255,123,138,.36); color:#ffd4da; font-size:14px; }
+  .toast.show{ display:block; animation:rise .3s var(--ease); }
+  .trust-strip{ max-width:720px; margin:24px auto 0; display:flex; justify-content:center; gap:24px; flex-wrap:wrap; color:rgba(255,255,255,.46); font-size:13px; }
+  .workspace-active .trust-strip{ opacity:.72; }
+  .marketing{ background:var(--fog); color:var(--navy); padding:90px 28px; }
+  .marketing-inner{ max-width:1180px; margin:0 auto; }
+  .marketing h2{ font-family:Sora,sans-serif; font-size:clamp(2rem,4vw,4rem); line-height:1; letter-spacing:-.05em; max-width:760px; }
+  .tools{ margin-top:46px; display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+  .tool{ min-height:250px; border:1px solid rgba(16,43,81,.12); border-radius:28px; padding:26px; background:#fff; box-shadow:0 18px 60px rgba(16,43,81,.06); position:relative; overflow:hidden; }
+  .tool-3d{ position:absolute; right:20px; top:28px; width:130px; height:120px; opacity:.9; }
+  .layer{ position:absolute; width:72px; height:48px; border-radius:12px; background:linear-gradient(135deg,rgba(132,209,205,.35),rgba(255,255,255,.60)); border:1px solid rgba(14,176,170,.18); transform:rotate(-28deg) skewX(12deg); box-shadow:0 18px 30px rgba(14,176,170,.12); }
+  .layer.l2{ left:26px; top:34px; transform:rotate(-28deg) skewX(12deg) translateY(16px); opacity:.7; } .layer.l3{ left:46px; top:12px; transform:rotate(-28deg) skewX(12deg) translateY(-10px); opacity:.55; }
+  .thread{ position:absolute; right:10px; bottom:10px; width:70px; height:70px; border-right:1px dashed rgba(14,176,170,.45); border-bottom:1px dashed rgba(14,176,170,.45); border-radius:0 0 50px 0; }
+  .tool-icon{ width:50px; height:50px; border-radius:15px; display:grid; place-items:center; background:rgba(14,176,170,.12); color:var(--teal); margin-bottom:74px; }
+  .tool h3{ font-family:Sora,sans-serif; font-size:22px; margin-bottom:14px; }
+  .tool p{ color:#60718a; line-height:1.7; max-width:330px; }
+  @media(max-width:960px){
+    .workspace{ grid-template-columns:1fr; }
+    .tools{ grid-template-columns:1fr 1fr; }
+    h1{ font-size:3.2rem; }
+  }
+  @media(max-width:700px){
+    nav{ padding:0 16px; } .nav-links{ display:none; } .shell{ padding:92px 16px 46px; } h1{ font-size:2.55rem; } .hero-sub{ font-size:15px; }
+    .upload-zone{ min-height:170px; padding:24px 16px; } .workspace{ margin-top:26px; }
+    .panel-head{ flex-direction:column; } .file-card{ grid-template-columns:28px 46px 1fr; } .thumb{ width:46px;height:58px; } .file-actions{ grid-column:2 / span 2; justify-content:flex-end; }
+    .tools{ grid-template-columns:1fr; } .marketing{ padding:64px 18px; }
+  }
+  @media(prefers-reduced-motion:reduce){ *,*::before,*::after{ animation-duration:.001ms!important; transition-duration:.001ms!important; scroll-behavior:auto!important; } .cursor-glow{ display:none; }}
+
+
+
+
+  /* ── V7 HERO → WORKSPACE TRANSITION ── */
+  .shell{ transition:padding .55s var(--ease); }
+  .hero{ transition:transform .55s var(--ease), opacity .45s var(--ease), margin .55s var(--ease); }
+  .hero h1, .hero .badge, .hero .hero-sub{ transition:opacity .36s var(--ease), max-height .55s var(--ease), margin .55s var(--ease), transform .55s var(--ease); overflow:hidden; }
+
+  body.workspace-active .shell{ padding-top:86px; }
+  body.workspace-active .hero{ transform:none; margin-bottom:0; }
+  body.workspace-active .hero h1,
+  body.workspace-active .hero .badge,
+  body.workspace-active .hero .hero-sub{
+    opacity:0;
+    max-height:0;
+    margin-top:0;
+    margin-bottom:0;
+    transform:translateY(-14px);
+    pointer-events:none;
+  }
+
+  body.workspace-active .upload-zone{
+    max-width:1120px;
+    min-height:76px;
+    border-radius:22px;
+    padding:14px 16px;
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    align-items:center;
+    justify-items:start;
+    gap:14px;
+    margin:0 auto;
+    border-style:solid;
+    background:rgba(255,255,255,.085);
+  }
+  body.workspace-active .upload-icon{ width:42px; height:42px; border-radius:14px; }
+  body.workspace-active .upload-title{ font-size:14px; margin:0; }
+  body.workspace-active .upload-hint{ font-size:12px; margin:0; }
+  body.workspace-active .upload-actions{ justify-self:end; }
+  body.workspace-active .upload-actions .secondary{ display:none; }
+  body.workspace-active .workspace{ margin-top:18px; }
+  body.workspace-active .trust-strip{ margin-top:18px; }
+
+  .workspace{ scroll-margin-top:92px; }
+
+  /* Clean hero-to-workspace transition: no duplicate upload controls */
+  body.workspace-active .shell{ padding-top:96px; }
+  body.workspace-active .hero{
+    max-height:0;
+    opacity:0;
+    overflow:hidden;
+    pointer-events:none;
+    margin:0;
+    transform:translateY(-24px);
+  }
+  body.workspace-active .workspace{
+    margin-top:0;
+  }
+  .workspace-head-actions{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    justify-content:flex-end;
+    flex-wrap:wrap;
+  }
+  .compact-add-btn{
+    padding:9px 14px;
+    border-radius:999px;
+    background:rgba(14,176,170,.16);
+    color:var(--teal-soft);
+    border:1px solid rgba(14,176,170,.28);
+    font-size:12px;
+    font-weight:800;
+    transition:.22s var(--ease);
+  }
+  .compact-add-btn:hover{
+    background:rgba(14,176,170,.25);
+    color:#fff;
+    transform:translateY(-1px);
+  }
+  .workspace.drag-over .panel:first-child{
+    border-color:rgba(14,176,170,.55);
+    box-shadow:0 0 0 2px rgba(14,176,170,.16), 0 22px 70px rgba(0,0,0,.16);
+  }
+  .workspace.drag-over .panel:first-child::after{
+    content:'Drop PDFs to add them';
+    position:absolute;
+    inset:14px;
+    display:grid;
+    place-items:center;
+    border-radius:20px;
+    background:rgba(7,26,50,.64);
+    border:1px dashed rgba(14,176,170,.65);
+    color:var(--teal-soft);
+    font-weight:800;
+    z-index:20;
+    pointer-events:none;
+  }
+  .workspace .panel:first-child{ position:relative; }
+
+  @media(max-width:700px){
+    body.workspace-active .shell{ padding-top:82px; }
+    body.workspace-active .upload-zone{
+      grid-template-columns:auto minmax(0,1fr);
+      min-height:auto;
+      padding:13px;
+    }
+    body.workspace-active .upload-actions{ grid-column:1 / -1; justify-self:stretch; width:100%; }
+    body.workspace-active .upload-actions .primary{ width:100%; }
+  }
+  /* ── PREMIUM UX CORRECTIONS: calmer scale, visible removal, no invalid files kept ── */
+  .shell{ max-width:1180px; padding-top:96px; }
+  h1{ font-size:clamp(2.55rem,4.75vw,4.55rem); line-height:1.02; letter-spacing:-.052em; }
+  .hero-sub{ font-size:15.5px; line-height:1.72; max-width:560px; margin:22px auto 30px; }
+  .badge{ font-size:12px; padding:7px 16px; margin-bottom:24px; }
+  .upload-zone{ max-width:520px; min-height:170px; border-radius:24px; }
+  .upload-title{ font-size:16px; }
+  .upload-hint{ font-size:12.5px; }
+  .primary,.secondary{ padding:11px 24px; font-size:13.5px; }
+
+  .workspace{ max-width:1120px; grid-template-columns:minmax(0,1fr) 340px; gap:18px; margin-top:36px; }
+  .panel{ border-radius:24px; }
+  .panel-head{ padding:18px 20px; }
+  .panel-title{ font-size:16px; }
+  .panel-sub,.metric{ font-size:12px; }
+  .file-grid{ padding:12px; gap:10px; }
+
+  .file-card{
+    grid-template-columns:24px 30px 54px minmax(0,1fr) auto;
+    gap:12px;
+    min-height:88px;
+    padding:14px;
+    border-radius:18px;
+    align-items:center;
+  }
+  .drag-handle{ width:22px; height:34px; font-size:13px; opacity:.62; }
+  .order-pill{ width:28px; height:28px; border-radius:10px; font-size:12px; }
+  .thumb{ width:54px; height:68px; border-radius:10px; flex:0 0 auto; }
+  .file-info{ min-width:0; overflow:hidden; padding-right:8px; }
+  .file-name{
+    font-size:13.5px;
+    line-height:1.28;
+    max-width:100%;
+    white-space:normal;
+    overflow:hidden;
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow-wrap:anywhere;
+    word-break:break-word;
+  }
+  .file-meta{ font-size:11.5px; margin-top:5px; align-items:center; }
+  .status{ padding:5px 9px; font-size:11px; white-space:nowrap; }
+  .file-actions{ gap:5px; align-self:center; }
+  .icon-btn{ width:27px; height:27px; font-size:12px; }
+  .icon-btn.remove{
+    width:auto;
+    min-width:72px;
+    padding:0 10px;
+    border-radius:999px;
+    color:#ffd4da;
+    background:rgba(255,123,138,.12);
+    border-color:rgba(255,123,138,.24);
+    font-size:11px;
+    font-weight:800;
+  }
+  .icon-btn.remove:hover{ background:rgba(255,123,138,.20); border-color:rgba(255,123,138,.42); }
+
+  .file-card:hover .file-name{ color:#ffffff; }
+  .file-card::after{
+    content:'';
+    position:absolute;
+    inset:0;
+    border-radius:18px;
+    background:linear-gradient(90deg, transparent 0%, rgba(14,176,170,.055) 100%);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .22s var(--ease);
+  }
+  .file-card:hover::after{ opacity:1; }
+  .file-card > *{ position:relative; z-index:1; }
+  .file-actions .icon-btn.up,
+  .file-actions .icon-btn.down{
+    width:26px;
+    opacity:.72;
+  }
+
+  .recommend{ padding:14px; border-radius:17px; margin-bottom:12px; }
+  .recommend .kicker{ font-size:10.5px; }
+  .recommend .text{ font-size:13.5px; line-height:1.45; }
+  .action-card{ padding:11px; border-radius:14px; margin-bottom:8px; }
+  .action-icon{ width:36px; height:36px; border-radius:12px; font-size:15px; }
+  .action-title{ font-size:13.5px; }
+  .action-desc{ font-size:11.5px; }
+  .field{ padding:12px; border-radius:15px; }
+  .label{ font-size:10.5px; }
+  .filename-row input{ font-size:13.5px; }
+  .execute{ padding:13px 16px; font-size:13.5px; }
+
+  .toast{ font-size:12.5px; max-width:650px; }
+
+
+  .compress-builder{ overflow:hidden; }
+  .compress-options{ display:grid; gap:8px; margin-top:10px; }
+  .compress-option{
+    width:100%; display:flex; align-items:flex-start; gap:10px; text-align:left;
+    padding:12px; border-radius:15px; color:#fff; background:rgba(255,255,255,.055);
+    border:1px solid rgba(255,255,255,.09); transition:.22s var(--ease);
+  }
+  .compress-option:hover,.compress-option.active{ background:rgba(14,176,170,.14); border-color:rgba(14,176,170,.30); transform:translateY(-1px); }
+  .compress-option-dot{ width:16px; height:16px; border-radius:50%; border:1px solid rgba(255,255,255,.25); margin-top:3px; flex:0 0 auto; }
+  .compress-option.active .compress-option-dot{ background:var(--teal); border-color:var(--teal); box-shadow:0 0 0 5px rgba(14,176,170,.12); }
+  .compress-option-content{ display:block; min-width:0; }
+  .compress-option-title{ display:block; font-size:13px; font-weight:900; line-height:1.25; }
+  .compress-option-desc{ display:block; font-size:11.5px; color:rgba(255,255,255,.48); margin-top:4px; line-height:1.5; }
+  .compression-note{ margin-top:10px; font-size:11.5px; line-height:1.55; color:rgba(255,255,255,.50); }
+
+  .convert-builder{ overflow:hidden; }
+  .convert-options{ display:grid; gap:8px; margin-top:10px; }
+  .convert-option{
+    width:100%; display:flex; align-items:flex-start; gap:10px; text-align:left;
+    padding:12px; border-radius:15px; color:#fff; background:rgba(255,255,255,.055);
+    border:1px solid rgba(255,255,255,.09); transition:.22s var(--ease);
+  }
+  .convert-option:hover,.convert-option.active{ background:rgba(14,176,170,.14); border-color:rgba(14,176,170,.30); transform:translateY(-1px); }
+  .convert-option-dot{ width:16px; height:16px; border-radius:50%; border:1px solid rgba(255,255,255,.25); margin-top:3px; flex:0 0 auto; }
+  .convert-option.active .convert-option-dot{ background:var(--teal); border-color:var(--teal); box-shadow:0 0 0 5px rgba(14,176,170,.12); }
+  .convert-option-content{ display:block; min-width:0; }
+  .convert-option-title{ display:block; font-size:13px; font-weight:900; line-height:1.25; }
+  .convert-option-desc{ display:block; font-size:11.5px; color:rgba(255,255,255,.48); margin-top:4px; line-height:1.5; }
+  .convert-note{ margin-top:10px; font-size:11.5px; line-height:1.55; color:rgba(255,255,255,.50); }
+  .convert-range-row{ margin-top:12px; }
+
+  @media(max-width:700px){
+    h1{ font-size:2.28rem; }
+    .workspace{ grid-template-columns:1fr; }
+    .file-card{ grid-template-columns:22px 28px 44px minmax(0,1fr); gap:9px; }
+    .thumb{ width:44px; height:56px; }
+    .file-name{ -webkit-line-clamp:3; font-size:13px; }
+    .file-actions{ grid-column:3 / -1; justify-content:flex-start; padding-left:0; flex-wrap:wrap; margin-top:2px; }
+    .icon-btn.remove{ min-width:80px; }
+  }
+
+
+
+
+  .tools-intro{
+    max-width:720px;
+    margin:18px 0 4px;
+    color:#60718a;
+    font-size:15px;
+    line-height:1.75;
+  }
+  .tool-badge{
+    position:absolute;
+    top:22px;
+    right:22px;
+    z-index:4;
+    padding:6px 10px;
+    border-radius:999px;
+    font-size:10.5px;
+    font-weight:900;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+  }
+  .tool-badge.live{
+    background:rgba(14,176,170,.12);
+    color:#078f8a;
+    border:1px solid rgba(14,176,170,.22);
+  }
+  .tool-badge.next{
+    background:rgba(16,43,81,.07);
+    color:#60718a;
+    border:1px solid rgba(16,43,81,.12);
+  }
+  .tool-tags{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:18px;
+  }
+  .tool-tags span{
+    padding:7px 10px;
+    border-radius:999px;
+    background:rgba(14,176,170,.09);
+    color:#0a807c;
+    font-size:11px;
+    font-weight:800;
+  }
+  .conversion-card .tool-icon{
+    margin-bottom:52px;
+  }
+  .conversion-visual .layer{
+    border-radius:16px 16px 8px 16px;
+  }
+
+  /* ── RESTORED TRUST / PERFORMANCE / CTA / FOOTER SECTIONS ── */
+  .trust-section, .speed-section, .final-cta, .site-footer{ font-family:'DM Sans',system-ui,sans-serif; }
+  .trust-section{ background:var(--navy); color:#fff; padding:92px 28px; position:relative; overflow:hidden; }
+  .trust-section::before{ content:''; position:absolute; inset:0; background:radial-gradient(circle at 50% 0%, rgba(14,176,170,.12), transparent 36%); pointer-events:none; }
+  .trust-inner,.speed-inner,.cta-inner,.footer-inner{ max-width:1180px; margin:0 auto; position:relative; z-index:1; }
+  .eyebrow{ color:var(--teal-soft); font-size:12px; font-weight:900; letter-spacing:.12em; text-transform:uppercase; margin-bottom:14px; }
+  .trust-title,.speed-title,.cta-title{ font-family:Sora,sans-serif; letter-spacing:-.045em; line-height:1.04; font-weight:800; }
+  .trust-title{ color:#fff; font-size:clamp(2rem,4vw,4rem); text-align:center; margin-bottom:44px; }
+  .trust-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .trust-card{ background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.10); border-radius:24px; padding:24px; min-height:188px; box-shadow:0 22px 70px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.06); transition:.24s var(--ease); }
+  .trust-card:hover{ transform:translateY(-3px); border-color:rgba(14,176,170,.32); background:rgba(255,255,255,.075); }
+  .trust-ico,.speed-ico{ width:44px; height:44px; border-radius:14px; display:grid; place-items:center; background:rgba(14,176,170,.14); color:var(--teal-soft); margin-bottom:18px; font-weight:900; }
+  .trust-card h3,.speed-pillar h3{ font-family:Sora,sans-serif; font-size:15px; color:#fff; margin-bottom:8px; letter-spacing:-.015em; }
+  .trust-card p,.speed-pillar p{ color:rgba(255,255,255,.52); font-size:13px; line-height:1.7; }
+
+  .speed-section{ background:var(--navy); color:#fff; padding:92px 28px; position:relative; overflow:hidden; }
+  .speed-section::before{ content:''; position:absolute; inset:0; background:radial-gradient(circle at 50% 100%, rgba(14,176,170,.09), transparent 40%); pointer-events:none; }
+  .speed-layout{ display:grid; grid-template-columns:.9fr 1.1fr; gap:56px; align-items:start; }
+  .speed-title{ color:#fff; font-size:clamp(2rem,3.5vw,3.6rem); margin-bottom:18px; }
+  .speed-copy{ color:rgba(255,255,255,.55); font-size:15px; line-height:1.8; max-width:520px; }
+  .speed-stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.10); border-radius:22px; overflow:hidden; }
+  .speed-stat{ padding:28px 22px; background:rgba(255,255,255,.045); }
+  .speed-num{ font-family:Sora,sans-serif; font-size:36px; line-height:1; font-weight:800; letter-spacing:-.045em; }
+  .speed-num span{ color:var(--teal-soft); }
+  .speed-label{ color:rgba(255,255,255,.48); font-size:12px; margin-top:9px; line-height:1.45; }
+  .speed-pillars{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:18px; }
+  .speed-pillar{ background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.09); border-radius:18px; padding:20px; }
+
+  .final-cta{ background:linear-gradient(180deg,var(--fog) 0%,#eefafa 100%); color:var(--navy); padding:86px 28px; text-align:center; position:relative; overflow:hidden; }
+  .final-cta::before{ content:''; position:absolute; width:560px; height:260px; left:50%; top:0; transform:translate(-50%,-55%); background:radial-gradient(ellipse,rgba(14,176,170,.18),transparent 70%); filter:blur(20px); }
+  .cta-title{ font-size:clamp(2rem,3.8vw,3.8rem); margin-bottom:18px; }
+  .cta-copy{ color:#60718a; max-width:520px; margin:0 auto 16px; line-height:1.75; }
+  .cta-note{ color:#8294aa; font-size:13px; }
+
+  .site-footer{ background:var(--navy-deep); color:#fff; padding:34px 28px; border-top:1px solid rgba(255,255,255,.08); }
+  .footer-inner{ display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+  .footer-brand{ display:flex; align-items:center; gap:10px; font-family:Sora,sans-serif; font-weight:800; color:#fff; text-decoration:none; }
+  .footer-links{ display:flex; gap:22px; list-style:none; flex-wrap:wrap; }
+  .footer-links a{ color:rgba(255,255,255,.42); text-decoration:none; font-size:13px; }
+  .footer-links a:hover{ color:#fff; }
+  .footer-copy{ color:rgba(255,255,255,.28); font-size:12px; }
+  @media(max-width:900px){ .trust-grid{ grid-template-columns:1fr 1fr; } .speed-layout{ grid-template-columns:1fr; gap:30px; } }
+  @media(max-width:700px){ .trust-grid,.speed-stats,.speed-pillars{ grid-template-columns:1fr; } .trust-section,.speed-section,.final-cta{ padding:64px 18px; } .footer-inner{ flex-direction:column; text-align:center; } }
+
+
+
+  /* ── V13 UPLOAD POSITIONING POLISH ── */
+  .upload-zone{
+    max-width:560px;
+    min-height:220px;
+    padding:34px 32px 38px;
+    gap:14px;
+    justify-content:center;
+    align-items:center;
+  }
+
+  .upload-icon{
+    margin-bottom:2px;
+  }
+
+  .upload-copy{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:2px;
+    min-width:0;
+    z-index:1;
+  }
+
+  .upload-title{
+    font-size:18px;
+    line-height:1.2;
+    margin:0;
+  }
+
+  .upload-hint{
+    margin-top:2px;
+    font-size:13px;
+    line-height:1.45;
+  }
+
+  .upload-actions{
+    margin-top:8px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+
+  .primary,
+  .secondary{
+    min-width:160px;
+    height:48px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:0 24px;
+  }
+
+  .trust-strip{
+    margin-top:28px;
+  }
+
+  body.workspace-active .upload-zone{
+    max-width:1120px;
+    min-height:88px;
+    padding:16px 18px;
+    flex-direction:row;
+    justify-content:space-between;
+    align-items:center;
+    gap:18px;
+    border-style:solid;
+    border-radius:22px;
+    display:flex;
+  }
+
+  body.workspace-active .upload-copy{
+    align-items:flex-start;
+    flex:1;
+  }
+
+  body.workspace-active .upload-actions{
+    margin-top:0;
+    margin-left:auto;
+  }
+
+  body.workspace-active .upload-actions .secondary{
+    display:none;
+  }
+
+  @media(max-width:700px){
+    .upload-zone{
+      min-height:204px;
+      padding:30px 20px 34px;
+    }
+
+    .primary,
+    .secondary{
+      min-width:140px;
+      width:100%;
+    }
+
+    body.workspace-active .upload-zone{
+      min-height:auto;
+      flex-direction:column;
+      align-items:stretch;
+      padding:14px;
+    }
+
+    body.workspace-active .upload-copy{
+      align-items:flex-start;
+    }
+
+    body.workspace-active .upload-actions .primary{
+      width:100%;
+    }
+  }
+
+
+
+  /* ── CONVERT WORKSPACE V2: PREMIUM DOCUMENT TRANSFORMATION MATRIX ── */
+  .convert-builder{
+    padding:0;
+    background:transparent;
+    border:0;
+  }
+  .transform-shell{
+    display:flex;
+    flex-direction:column;
+    gap:24px;
+  }
+  .transform-header{
+    padding:14px;
+    border-radius:18px;
+    background:linear-gradient(135deg,rgba(14,176,170,.10),rgba(255,255,255,.045));
+    border:1px solid rgba(14,176,170,.18);
+  }
+  .transform-kicker{
+    color:var(--teal-soft);
+    font-size:10px;
+    font-weight:900;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+  }
+  .transform-header h3{
+    font-family:Sora,sans-serif;
+    font-size:20px;
+    line-height:1.12;
+    letter-spacing:-.04em;
+    margin-top:8px;
+  }
+  .transform-header p{
+    margin-top:10px;
+    color:rgba(255,255,255,.52);
+    line-height:1.6;
+    font-size:12.5px;
+  }
+  .transform-group{ display:flex; flex-direction:column; gap:12px; }
+  .transform-group-title{ font-size:14px; font-weight:900; color:#fff; }
+  .transform-group-sub{ margin-top:3px; font-size:11.5px; color:rgba(255,255,255,.46); line-height:1.45; }
+  .transform-grid{ display:grid; grid-template-columns:1fr; gap:9px; }
+  .transform-card{
+    position:relative;
+    overflow:hidden;
+    border-radius:18px;
+    padding:13px;
+    text-align:left;
+    color:#fff;
+    border:1px solid rgba(255,255,255,.09);
+    background:linear-gradient(180deg,rgba(255,255,255,.078),rgba(255,255,255,.04));
+    transition:.24s var(--ease);
+  }
+  .transform-card:hover:not(.soon){
+    transform:translateY(-2px);
+    border-color:rgba(14,176,170,.28);
+    box-shadow:0 18px 44px rgba(0,0,0,.16),0 0 0 1px rgba(14,176,170,.08);
+  }
+  .transform-card.active{
+    border-color:rgba(14,176,170,.58);
+    background:linear-gradient(180deg,rgba(14,176,170,.17),rgba(255,255,255,.045));
+    box-shadow:0 0 0 1px rgba(14,176,170,.18),0 18px 44px rgba(14,176,170,.08);
+  }
+  .transform-card.beta.active{ border-color:rgba(255,198,109,.55); box-shadow:0 0 0 1px rgba(255,198,109,.16); }
+  .transform-card.cloud:hover{ border-color:rgba(168,85,247,.36); box-shadow:0 18px 44px rgba(0,0,0,.16),0 0 0 1px rgba(168,85,247,.10); }
+  .transform-card.soon{ opacity:.54; cursor:not-allowed; }
+  .transform-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .transform-icon{
+    width:36px;
+    height:36px;
+    border-radius:12px;
+    display:grid;
+    place-items:center;
+    background:rgba(14,176,170,.14);
+    color:var(--teal-soft);
+    font-size:15px;
+    transition:.24s var(--ease);
+  }
+  .transform-card:hover .transform-icon{ transform:translateY(-1px) scale(1.03); }
+  .transform-card.cloud .transform-icon{ background:rgba(168,85,247,.14); color:#d8b4fe; }
+  .transform-card.beta .transform-icon{ background:rgba(255,198,109,.14); color:#ffd78f; }
+  .transform-badge{ padding:5px 8px; border-radius:999px; font-size:9px; font-weight:900; letter-spacing:.08em; text-transform:uppercase; white-space:nowrap; }
+  .transform-badge.available{ background:rgba(14,176,170,.14); color:#9ff3dd; }
+  .transform-badge.beta{ background:rgba(255,198,109,.14); color:#ffd78f; }
+  .transform-badge.cloud{ background:rgba(168,85,247,.14); color:#d8b4fe; }
+  .transform-badge.soon{ background:rgba(255,255,255,.08); color:rgba(255,255,255,.52); }
+  .transform-name{ margin-top:13px; font-size:14px; font-weight:900; letter-spacing:-.02em; }
+  .transform-copy{ margin-top:6px; color:rgba(255,255,255,.50); line-height:1.55; font-size:11.5px; }
+  .transform-footer{ margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,.07); font-size:9.5px; font-weight:900; color:rgba(255,255,255,.42); letter-spacing:.06em; text-transform:uppercase; }
+  .convert-range-row{ margin-top:12px; padding:12px; border-radius:16px; background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.08); }
+  .convert-note{ margin-top:8px; font-size:11px; line-height:1.55; color:rgba(255,255,255,.48); }
+  .cloud-modal{ position:fixed; inset:0; z-index:120; display:none; align-items:center; justify-content:center; padding:24px; background:rgba(3,12,25,.62); backdrop-filter:blur(16px); }
+  .cloud-modal.active{ display:flex; animation:rise .28s var(--ease); }
+  .cloud-card{ width:min(480px,100%); border-radius:28px; padding:26px; background:linear-gradient(180deg,rgba(16,43,81,.96),rgba(7,26,50,.98)); border:1px solid rgba(255,255,255,.13); box-shadow:0 34px 100px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.08); }
+  .cloud-icon{ width:54px; height:54px; border-radius:18px; display:grid; place-items:center; color:#d8b4fe; background:rgba(168,85,247,.16); margin-bottom:18px; }
+  .cloud-title{ font-family:Sora,sans-serif; font-size:24px; line-height:1.1; letter-spacing:-.04em; }
+  .cloud-copy{ margin-top:12px; color:rgba(255,255,255,.58); line-height:1.7; font-size:14px; }
+  .cloud-actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:22px; }
+  .cloud-actions button{ flex:1; min-width:160px; border-radius:999px; padding:13px 16px; font-weight:900; }
+  .cloud-primary{ background:linear-gradient(135deg,#c084fc,#d8b4fe); color:#110925; }
+  .cloud-secondary{ background:rgba(255,255,255,.08); color:#fff; border:1px solid rgba(255,255,255,.12); }
+
+
+  /* ── PREMIUM TRUST ICON CARDS ── */
+  .premium-trust-section{
+    background:
+      radial-gradient(circle at 50% -8%, rgba(14,176,170,.16), transparent 38%),
+      linear-gradient(180deg,#102b51 0%,#0b2748 52%,#071a32 100%);
+  }
+  .premium-trust-grid{
+    grid-template-columns:repeat(3,1fr);
+    gap:26px;
+  }
+  .premium-trust-card{
+    position:relative;
+    overflow:hidden;
+    min-height:330px;
+    padding:38px 36px 34px;
+    background:
+      radial-gradient(circle at 70% 28%, rgba(14,176,170,.16), transparent 32%),
+      linear-gradient(180deg,rgba(255,255,255,.082),rgba(255,255,255,.048));
+    border:1px solid rgba(255,255,255,.11);
+    border-radius:32px;
+    box-shadow:
+      0 28px 80px rgba(0,0,0,.18),
+      inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .premium-trust-card::before{
+    content:'';
+    position:absolute;
+    right:-24px;
+    top:52px;
+    width:220px;
+    height:160px;
+    border-radius:40px;
+    background:linear-gradient(145deg,rgba(14,176,170,.10),rgba(255,255,255,.025));
+    transform:rotate(-13deg);
+    pointer-events:none;
+  }
+  .premium-trust-card::after{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:linear-gradient(90deg,transparent 0%,rgba(14,176,170,.055) 100%);
+    opacity:0;
+    transition:opacity .3s var(--ease);
+    pointer-events:none;
+  }
+  .premium-trust-card:hover::after{ opacity:1; }
+  .premium-trust-card h3{
+    position:relative;
+    z-index:2;
+    font-family:Sora,sans-serif;
+    font-size:26px;
+    line-height:1.08;
+    letter-spacing:-.045em;
+    margin:24px 0 14px;
+    color:#fff;
+  }
+  .premium-trust-card p{
+    position:relative;
+    z-index:2;
+    max-width:330px;
+    color:rgba(255,255,255,.66);
+    font-size:15px;
+    line-height:1.72;
+  }
+  .premium-badge{
+    position:relative;
+    top:auto;
+    right:auto;
+    z-index:3;
+    display:inline-flex;
+    align-items:center;
+    width:max-content;
+    color:#2bf4ec;
+    background:rgba(14,176,170,.18);
+    border:1px solid rgba(14,176,170,.25);
+    box-shadow:0 12px 28px rgba(14,176,170,.10);
+  }
+  .premium-card-icon{
+    position:relative;
+    z-index:2;
+    width:168px;
+    height:168px;
+    margin:16px 0 2px auto;
+    display:block;
+    filter:
+      drop-shadow(0 26px 42px rgba(14,176,170,.20))
+      drop-shadow(0 8px 18px rgba(0,0,0,.24));
+    transition:transform .35s var(--ease), filter .35s var(--ease);
+  }
+  .premium-trust-card:hover .premium-card-icon{
+    transform:translateY(-5px) scale(1.035);
+    filter:
+      drop-shadow(0 32px 50px rgba(14,176,170,.26))
+      drop-shadow(0 10px 22px rgba(0,0,0,.28));
+  }
+  .premium-card-icon svg{
+    width:100%;
+    height:100%;
+    display:block;
+  }
+  @media(max-width:960px){
+    .premium-trust-grid{ grid-template-columns:1fr; }
+    .premium-trust-card{
+      min-height:300px;
+    }
+    .premium-card-icon{
+      margin-left:auto;
+      margin-right:0;
+    }
+  }
+  @media(max-width:700px){
+    .premium-trust-card{
+      padding:28px 24px 30px;
+      min-height:300px;
+    }
+    .premium-card-icon{
+      width:138px;
+      height:138px;
+      margin-top:18px;
+    }
+    .premium-trust-card h3{
+      font-size:22px;
+    }
+  }
+
+
+
+  /* ── PREMIUM TOOLS CARDS: available vs coming soon ── */
+  .tools.premium-tools{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:22px;
+    margin-top:46px;
+  }
+  .premium-tool-card{
+    position:relative;
+    min-height:360px;
+    padding:28px;
+    overflow:hidden;
+    border-radius:28px;
+    background:
+      radial-gradient(circle at 72% 38%, rgba(14,176,170,.17), transparent 30%),
+      linear-gradient(180deg,rgba(16,43,81,.98),rgba(7,26,50,.96));
+    border:1px solid rgba(132,209,205,.18);
+    box-shadow:0 24px 72px rgba(3,12,25,.22), inset 0 1px 0 rgba(255,255,255,.07);
+    color:#fff;
+    isolation:isolate;
+    transition:transform .28s var(--ease), border-color .28s var(--ease), box-shadow .28s var(--ease);
+  }
+  .premium-tool-card:hover{
+    transform:translateY(-4px);
+    border-color:rgba(14,176,170,.38);
+    box-shadow:0 32px 90px rgba(3,12,25,.30), 0 0 0 1px rgba(14,176,170,.10), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .premium-tool-card.coming-soon{
+    opacity:.78;
+    filter:saturate(.72);
+  }
+  .premium-tool-card.coming-soon:hover{
+    opacity:.88;
+  }
+  .premium-tool-card::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:
+      linear-gradient(90deg,transparent 0%,rgba(14,176,170,.055) 100%),
+      radial-gradient(circle at 50% 100%,rgba(14,176,170,.08),transparent 42%);
+    pointer-events:none;
+    z-index:-1;
+  }
+  .premium-tool-status{
+    position:absolute;
+    top:24px;
+    right:24px;
+    z-index:3;
+    padding:9px 18px;
+    border-radius:999px;
+    font-size:11px;
+    font-weight:900;
+    letter-spacing:.07em;
+    text-transform:uppercase;
+    border:1px solid rgba(14,176,170,.45);
+    background:rgba(14,176,170,.12);
+    color:#2bf4ec;
+    box-shadow:0 12px 30px rgba(14,176,170,.10);
+  }
+  .premium-tool-card.coming-soon .premium-tool-status{
+    color:rgba(185,215,235,.78);
+    background:rgba(255,255,255,.055);
+    border-color:rgba(185,215,235,.22);
+    box-shadow:none;
+  }
+  .premium-tool-mini{
+    width:72px;
+    height:72px;
+    display:grid;
+    place-items:center;
+    border-radius:20px;
+    color:#36f2e7;
+    background:rgba(14,176,170,.13);
+    border:1px solid rgba(14,176,170,.17);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  .premium-tool-icon{
+    position:absolute;
+    right:26px;
+    top:92px;
+    width:190px;
+    height:150px;
+    display:grid;
+    place-items:center;
+    filter:drop-shadow(0 28px 42px rgba(14,176,170,.22)) drop-shadow(0 10px 20px rgba(0,0,0,.30));
+    transition:transform .32s var(--ease), filter .32s var(--ease);
+  }
+  .premium-tool-card:hover .premium-tool-icon{
+    transform:translateY(-5px) scale(1.035);
+    filter:drop-shadow(0 34px 52px rgba(14,176,170,.30)) drop-shadow(0 12px 24px rgba(0,0,0,.34));
+  }
+  .premium-tool-icon svg,
+  .premium-tool-mini svg{ width:100%; height:100%; display:block; }
+  .premium-tool-mini svg{ width:32px; height:32px; }
+  .premium-tool-card h3{
+    position:relative;
+    z-index:2;
+    margin-top:156px;
+    font-family:Sora,sans-serif;
+    font-size:27px;
+    line-height:1.05;
+    letter-spacing:-.045em;
+    color:#fff;
+  }
+  .premium-tool-card p{
+    position:relative;
+    z-index:2;
+    margin-top:18px;
+    max-width:360px;
+    color:rgba(236,248,255,.74);
+    font-size:15px;
+    line-height:1.72;
+  }
+  .premium-tool-tags{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:18px;
+  }
+  .premium-tool-tags span{
+    padding:7px 10px;
+    border-radius:999px;
+    background:rgba(14,176,170,.10);
+    color:#a7fff0;
+    border:1px solid rgba(14,176,170,.16);
+    font-size:11px;
+    font-weight:900;
+  }
+  @media(max-width:960px){
+    .tools.premium-tools{ grid-template-columns:1fr 1fr; }
+  }
+  @media(max-width:700px){
+    .tools.premium-tools{ grid-template-columns:1fr; }
+    .premium-tool-card{ min-height:330px; padding:24px; }
+    .premium-tool-icon{ width:150px; height:120px; top:88px; right:22px; }
+    .premium-tool-card h3{ margin-top:136px; font-size:24px; }
+  }
+  .coming-soon-action{ opacity:.45!important; }
+
+
+
+  /* ── PREMIUM SPEED SECTION REARRANGED ── */
+  .speed-section-premium{
+    background:
+      radial-gradient(circle at 14% 20%, rgba(14,176,170,.10), transparent 26%),
+      radial-gradient(circle at 85% 14%, rgba(132,209,205,.08), transparent 28%),
+      linear-gradient(180deg,#071a32 0%, #092342 54%, #071a32 100%);
+    padding:104px 28px;
+  }
+  .speed-section-premium::before{
+    background:
+      linear-gradient(rgba(132,209,205,.035) 1px, transparent 1px),
+      linear-gradient(90deg,rgba(132,209,205,.035) 1px, transparent 1px);
+    background-size:84px 84px;
+    mask-image:radial-gradient(ellipse at 50% 45%, black 18%, transparent 78%);
+    opacity:.45;
+  }
+  .speed-premium-inner{ max-width:1180px; }
+  .speed-premium-hero{
+    display:grid;
+    grid-template-columns: .92fr 1.45fr;
+    gap:36px;
+    align-items:center;
+    margin-bottom:26px;
+  }
+  .speed-eyebrow{ color:#56f0e8; position:relative; margin-bottom:16px; }
+  .speed-eyebrow::after{
+    content:'';
+    display:block;
+    width:54px;
+    height:2px;
+    margin-top:14px;
+    border-radius:99px;
+    background:linear-gradient(90deg,#56f0e8,transparent);
+  }
+  .premium-speed-title{
+    font-size:clamp(3rem,5.8vw,5.35rem);
+    line-height:.98;
+    letter-spacing:-.06em;
+    margin-bottom:24px;
+  }
+  .premium-speed-title span{
+    color:transparent;
+    background:linear-gradient(135deg,#27e0d7 0%,#b6f4ff 92%);
+    -webkit-background-clip:text;
+    background-clip:text;
+  }
+  .premium-speed-copy{
+    max-width:520px;
+    font-size:18px;
+    line-height:1.72;
+    color:rgba(255,255,255,.68);
+  }
+  .premium-speed-copy strong{ color:#fff; }
+  .private-chip{
+    margin-top:30px;
+    width:min(100%,500px);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:13px 16px;
+    border-radius:999px;
+    background:rgba(14,176,170,.075);
+    border:1px solid rgba(14,176,170,.24);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 18px 48px rgba(0,0,0,.14);
+    color:rgba(255,255,255,.70);
+  }
+  .private-chip strong{ color:#fff; }
+  .private-chip-icon{
+    width:30px;
+    height:30px;
+    display:grid;
+    place-items:center;
+    color:#5af5ec;
+    flex:0 0 auto;
+  }
+  .private-chip-icon svg{ width:24px; height:24px; }
+  .premium-speed-stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:0;
+    border-radius:28px;
+    overflow:hidden;
+    background:linear-gradient(180deg,rgba(255,255,255,.072),rgba(255,255,255,.035));
+    border:1px solid rgba(132,209,205,.22);
+    box-shadow:0 28px 90px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .premium-speed-stat{
+    position:relative;
+    min-height:246px;
+    padding:34px 34px 32px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    background:transparent;
+  }
+  .premium-speed-stat:not(:last-child)::after{
+    content:'';
+    position:absolute;
+    right:0;
+    top:24px;
+    bottom:24px;
+    width:1px;
+    background:linear-gradient(180deg,transparent,rgba(132,209,205,.22),transparent);
+  }
+  .stat-icon{
+    width:70px;
+    height:70px;
+    display:grid;
+    place-items:center;
+    color:#48e8df;
+    margin-bottom:18px;
+    filter:drop-shadow(0 14px 22px rgba(14,176,170,.18));
+  }
+  .stat-icon svg{ width:64px; height:64px; }
+  .premium-speed-stat .speed-num{
+    font-size:clamp(2.4rem,4vw,4rem);
+    color:#fff;
+    text-shadow:0 0 28px rgba(14,176,170,.22);
+  }
+  .premium-speed-stat .speed-num span{ color:#55ebe2; }
+  .premium-speed-stat .speed-label{
+    max-width:150px;
+    margin:14px auto 0;
+    color:rgba(255,255,255,.70);
+    font-size:14px;
+    line-height:1.45;
+  }
+  .premium-pillar-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:16px;
+  }
+  .premium-pillar-card{
+    display:grid;
+    grid-template-columns:92px minmax(0,1fr);
+    gap:24px;
+    align-items:start;
+    min-height:230px;
+    padding:32px 28px;
+    border-radius:26px;
+    background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.035));
+    border:1px solid rgba(132,209,205,.18);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 24px 70px rgba(0,0,0,.13);
+    transition:.28s var(--ease);
+  }
+  .premium-pillar-card:hover{
+    transform:translateY(-4px);
+    border-color:rgba(14,176,170,.42);
+    background:linear-gradient(180deg,rgba(14,176,170,.10),rgba(255,255,255,.04));
+    box-shadow:0 26px 80px rgba(0,0,0,.20),0 0 0 1px rgba(14,176,170,.10);
+  }
+  .premium-pillar-icon{
+    width:78px;
+    height:78px;
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    color:#56f0e8;
+    background:
+      radial-gradient(circle at 35% 25%, rgba(255,255,255,.18), transparent 34%),
+      linear-gradient(180deg,rgba(14,176,170,.18),rgba(14,176,170,.07));
+    border:1px solid rgba(14,176,170,.46);
+    box-shadow:0 0 0 7px rgba(14,176,170,.055),0 22px 42px rgba(0,0,0,.22),0 0 32px rgba(14,176,170,.18);
+  }
+  .premium-pillar-icon svg{ width:38px; height:38px; filter:drop-shadow(0 0 12px rgba(14,176,170,.32)); }
+  .premium-pillar-card h3{
+    font-family:Sora,sans-serif;
+    font-size:20px;
+    line-height:1.18;
+    color:#fff;
+    letter-spacing:-.035em;
+    margin:2px 0 10px;
+  }
+  .pillar-line{
+    display:block;
+    width:38px;
+    height:2px;
+    border-radius:99px;
+    background:#56f0e8;
+    margin:0 0 18px;
+  }
+  .premium-pillar-card p{
+    color:rgba(255,255,255,.66);
+    font-size:15px;
+    line-height:1.7;
+  }
+  @media(max-width:1040px){
+    .speed-premium-hero{ grid-template-columns:1fr; }
+    .premium-pillar-grid{ grid-template-columns:repeat(2,1fr); }
+  }
+  @media(max-width:720px){
+    .speed-section-premium{ padding:72px 18px; }
+    .premium-speed-title{ font-size:3rem; }
+    .premium-speed-stats{ grid-template-columns:1fr; }
+    .premium-speed-stat{ min-height:190px; }
+    .premium-speed-stat:not(:last-child)::after{ left:24px; right:24px; top:auto; bottom:0; width:auto; height:1px; }
+    .premium-pillar-grid{ grid-template-columns:1fr; }
+    .premium-pillar-card{ grid-template-columns:72px minmax(0,1fr); gap:18px; min-height:auto; padding:24px; }
+    .premium-pillar-icon{ width:64px; height:64px; }
+    .premium-pillar-icon svg{ width:32px; height:32px; }
+    .private-chip{ align-items:flex-start; border-radius:22px; }
+  }
+
+
+
+  /* ─────────────────────────────────────────────
+     PREMIUM WORKSPACE POLISH
+     Removes dashed/broken borders and gives the active workspace a calmer product-grade feel.
+     ───────────────────────────────────────────── */
+  .upload-zone{
+    border:1px solid rgba(132,209,205,.24) !important;
+    background:
+      linear-gradient(180deg,rgba(255,255,255,.095),rgba(255,255,255,.048)),
+      radial-gradient(circle at 50% 0%,rgba(14,176,170,.13),transparent 62%) !important;
+    box-shadow:
+      0 34px 95px rgba(0,0,0,.24),
+      0 0 0 1px rgba(255,255,255,.04),
+      inset 0 1px 0 rgba(255,255,255,.12) !important;
+  }
+  .upload-zone.drag-over{
+    border-color:rgba(14,176,170,.55) !important;
+    background:
+      linear-gradient(180deg,rgba(14,176,170,.14),rgba(255,255,255,.055)),
+      radial-gradient(circle at 50% 0%,rgba(14,176,170,.18),transparent 65%) !important;
+    transform:translateY(-2px) scale(1.006) !important;
+  }
+  .upload-zone::before{
+    background:
+      linear-gradient(135deg,rgba(255,255,255,.08),transparent 34%),
+      radial-gradient(circle at 50% 45%,rgba(14,176,170,.12),transparent 58%) !important;
+  }
+  body.workspace-active .upload-zone{
+    display:none !important;
+  }
+  body.workspace-active .trust-strip{
+    margin-top:22px !important;
+  }
+  .workspace{
+    align-items:start !important;
+    grid-template-columns:minmax(0,1fr) 370px !important;
+    gap:22px !important;
+    max-width:1160px !important;
+  }
+  .workspace .panel{
+    background:
+      linear-gradient(180deg,rgba(255,255,255,.105),rgba(255,255,255,.055)) !important;
+    border:1px solid rgba(255,255,255,.13) !important;
+    border-radius:30px !important;
+    box-shadow:
+      0 32px 95px rgba(0,0,0,.24),
+      0 0 0 1px rgba(132,209,205,.045),
+      inset 0 1px 0 rgba(255,255,255,.12) !important;
+    backdrop-filter:blur(26px) saturate(1.12) !important;
+  }
+  .workspace .panel:first-child{
+    min-height:0 !important;
+  }
+  .panel-head{
+    padding:22px 24px !important;
+    border-bottom:1px solid rgba(255,255,255,.075) !important;
+    background:linear-gradient(180deg,rgba(255,255,255,.035),transparent) !important;
+  }
+  .panel-title{
+    font-size:18px !important;
+    letter-spacing:-.03em !important;
+  }
+  .panel-sub{
+    color:rgba(223,238,250,.60) !important;
+  }
+  .workspace-head-actions{
+    gap:16px !important;
+  }
+  .metric{
+    color:rgba(223,238,250,.66) !important;
+  }
+  .compact-add-btn{
+    min-height:42px !important;
+    padding:0 18px !important;
+    color:#9ff3dd !important;
+    border:1px solid rgba(14,176,170,.32) !important;
+    background:
+      linear-gradient(180deg,rgba(14,176,170,.24),rgba(14,176,170,.12)) !important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 12px 28px rgba(14,176,170,.12) !important;
+  }
+  .compact-add-btn:hover{
+    background:linear-gradient(180deg,rgba(14,176,170,.36),rgba(14,176,170,.18)) !important;
+    box-shadow:0 18px 38px rgba(14,176,170,.18) !important;
+  }
+  .file-grid{
+    padding:16px !important;
+  }
+  .file-card{
+    border-radius:22px !important;
+    border:1px solid rgba(255,255,255,.105) !important;
+    background:
+      linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.045)) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.08),
+      0 16px 34px rgba(0,0,0,.10) !important;
+  }
+  .file-card:hover{
+    transform:translateY(-2px) !important;
+    background:
+      linear-gradient(180deg,rgba(255,255,255,.115),rgba(255,255,255,.055)) !important;
+    border-color:rgba(14,176,170,.26) !important;
+  }
+  .file-card::after{
+    background:radial-gradient(circle at right,rgba(14,176,170,.08),transparent 55%) !important;
+  }
+  .thumb{
+    border-radius:14px !important;
+    box-shadow:0 14px 34px rgba(0,0,0,.22),0 0 0 1px rgba(255,255,255,.08) !important;
+  }
+  .order-pill{
+    background:linear-gradient(180deg,rgba(14,176,170,.32),rgba(14,176,170,.16)) !important;
+    color:#b9fff5 !important;
+  }
+  .status.good{
+    color:#9ff3dd !important;
+    background:rgba(14,176,170,.18) !important;
+    border:1px solid rgba(14,176,170,.24) !important;
+  }
+  .icon-btn{
+    background:rgba(255,255,255,.075) !important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.055) !important;
+  }
+  .icon-btn.remove{
+    color:#ffd7df !important;
+    background:linear-gradient(180deg,rgba(255,123,138,.18),rgba(255,123,138,.10)) !important;
+  }
+  .workspace-foot{
+    padding:18px 24px 22px !important;
+    border-top:1px solid rgba(255,255,255,.065) !important;
+    color:rgba(223,238,250,.58) !important;
+  }
+  .actions-panel{
+    padding:20px !important;
+  }
+  .recommend{
+    border-radius:22px !important;
+    padding:18px !important;
+    background:
+      linear-gradient(135deg,rgba(14,176,170,.18),rgba(255,255,255,.045)),
+      radial-gradient(circle at 92% 10%,rgba(132,209,205,.12),transparent 38%) !important;
+    border:1px solid rgba(14,176,170,.26) !important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08) !important;
+  }
+  .recommend .kicker{
+    color:#87ebe2 !important;
+    font-size:11px !important;
+  }
+  .recommend .text{
+    color:#fff !important;
+    letter-spacing:-.02em !important;
+  }
+  .group-title{
+    color:rgba(223,238,250,.52) !important;
+    font-size:11px !important;
+    margin-bottom:10px !important;
+  }
+  .action-card{
+    border-radius:18px !important;
+    padding:14px !important;
+    border:1px solid rgba(255,255,255,.095) !important;
+    background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035)) !important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06) !important;
+  }
+  .action-card:hover:not(:disabled),
+  .action-card.active{
+    background:linear-gradient(180deg,rgba(14,176,170,.18),rgba(255,255,255,.045)) !important;
+    border-color:rgba(14,176,170,.34) !important;
+    box-shadow:0 16px 34px rgba(14,176,170,.08),inset 0 1px 0 rgba(255,255,255,.08) !important;
+  }
+  .action-card:disabled{
+    opacity:.44 !important;
+  }
+  .coming-soon-action{
+    position:relative !important;
+  }
+  .coming-soon-action .action-title::after{
+    content:' Coming soon' !important;
+    display:inline-flex !important;
+    margin-left:8px !important;
+    padding:3px 8px !important;
+    border-radius:999px !important;
+    font-size:10px !important;
+    color:#dac8ff !important;
+    background:rgba(168,85,247,.16) !important;
+    border:1px solid rgba(168,85,247,.24) !important;
+    vertical-align:middle !important;
+  }
+  .action-icon{
+    border-radius:15px !important;
+    background:linear-gradient(180deg,rgba(14,176,170,.22),rgba(14,176,170,.10)) !important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 24px rgba(14,176,170,.10) !important;
+  }
+  .settings.active{
+    margin-top:18px !important;
+  }
+  .field{
+    border-radius:20px !important;
+    background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.04)) !important;
+    border:1px solid rgba(255,255,255,.10) !important;
+  }
+  .execute{
+    min-height:48px !important;
+    background:linear-gradient(135deg,#22c7bf,#8be2dc) !important;
+    box-shadow:0 18px 40px rgba(14,176,170,.22),inset 0 1px 0 rgba(255,255,255,.25) !important;
+  }
+  .execute:disabled{
+    background:linear-gradient(180deg,rgba(132,209,205,.34),rgba(132,209,205,.20)) !important;
+    color:rgba(6,29,52,.76) !important;
+    box-shadow:none !important;
+  }
+  .workspace.drag-over .panel:first-child{
+    border-color:rgba(14,176,170,.48) !important;
+    box-shadow:0 0 0 1px rgba(14,176,170,.20),0 32px 95px rgba(0,0,0,.24) !important;
+  }
+  .workspace.drag-over .panel:first-child::after{
+    content:'Drop PDFs to add them' !important;
+    inset:16px !important;
+    border-radius:24px !important;
+    border:1px solid rgba(14,176,170,.32) !important;
+    background:
+      linear-gradient(180deg,rgba(7,26,50,.82),rgba(7,26,50,.70)),
+      radial-gradient(circle at 50% 0%,rgba(14,176,170,.18),transparent 65%) !important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.10) !important;
+  }
+  .trust-strip{
+    border:1px solid rgba(255,255,255,.075) !important;
+    border-radius:18px !important;
+    padding:13px 18px !important;
+    width:max-content !important;
+    max-width:calc(100% - 32px) !important;
+    background:rgba(255,255,255,.035) !important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06) !important;
+  }
+  @media(max-width:960px){
+    .workspace{ grid-template-columns:1fr !important; max-width:760px !important; }
+  }
+  @media(max-width:700px){
+    .workspace .panel{ border-radius:24px !important; }
+    .panel-head{ padding:18px !important; }
+    .file-grid{ padding:12px !important; }
+    .trust-strip{ width:auto !important; }
+  }
+
+
+  /* ─────────────────────────────────────────────
+     LIGHT PREMIUM SPEED SECTION OVERRIDE
+     Keeps the privacy section dark, gives performance its own premium white identity,
+     and anchors the footer back to navy.
+     ───────────────────────────────────────────── */
+  .speed-section,
+  .speed-section-premium{
+    background:
+      radial-gradient(circle at 12% 12%, rgba(14,176,170,.10), transparent 24%),
+      radial-gradient(circle at 88% 18%, rgba(14,176,170,.08), transparent 26%),
+      linear-gradient(180deg,#ffffff 0%,#f7fbfc 52%,#eef7f8 100%) !important;
+    color:#061326 !important;
+    padding:112px 28px !important;
+    position:relative;
+    overflow:hidden;
+    border-top:1px solid rgba(7,22,43,.06);
+    border-bottom:1px solid rgba(7,22,43,.08);
+  }
+
+  .speed-section-premium::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    opacity:.38 !important;
+    background:
+      linear-gradient(rgba(7,22,43,.035) 1px, transparent 1px),
+      linear-gradient(90deg,rgba(7,22,43,.035) 1px, transparent 1px) !important;
+    background-size:86px 86px !important;
+    mask-image:radial-gradient(ellipse at 50% 36%, black 12%, transparent 72%) !important;
+  }
+
+  .speed-section-premium::after{
+    content:'';
+    position:absolute;
+    left:50%;
+    top:0;
+    width:760px;
+    height:260px;
+    transform:translate(-50%,-62%);
+    background:radial-gradient(ellipse,rgba(14,176,170,.16),transparent 70%);
+    filter:blur(20px);
+    pointer-events:none;
+  }
+
+  .speed-premium-inner{
+    position:relative;
+    z-index:1;
+  }
+
+  .speed-eyebrow{
+    color:#0aa7a0 !important;
+  }
+
+  .speed-eyebrow::after{
+    background:linear-gradient(90deg,#0eb0aa,transparent) !important;
+  }
+
+  .premium-speed-title,
+  .speed-title{
+    color:#061326 !important;
+    text-shadow:none !important;
+  }
+
+  .premium-speed-title span{
+    background:linear-gradient(135deg,#12c8c1 0%,#0e8fca 96%) !important;
+    -webkit-background-clip:text !important;
+    background-clip:text !important;
+    -webkit-text-fill-color:transparent !important;
+  }
+
+  .premium-speed-copy,
+  .speed-copy{
+    color:#3d4c60 !important;
+  }
+
+  .premium-speed-copy strong{
+    color:#061326 !important;
+  }
+
+  .private-chip{
+    background:rgba(255,255,255,.80) !important;
+    border:1px solid rgba(14,176,170,.18) !important;
+    color:#405066 !important;
+    box-shadow:
+      0 16px 44px rgba(15,23,42,.06),
+      inset 0 1px 0 rgba(255,255,255,.9) !important;
+  }
+
+  .private-chip strong{
+    color:#061326 !important;
+  }
+
+  .private-chip-icon{
+    color:#0aa7a0 !important;
+    background:rgba(14,176,170,.10);
+    border-radius:999px;
+  }
+
+  .premium-speed-stats{
+    background:rgba(255,255,255,.82) !important;
+    border:1px solid rgba(7,22,43,.08) !important;
+    box-shadow:
+      0 24px 70px rgba(15,23,42,.07),
+      0 1px 2px rgba(15,23,42,.04),
+      inset 0 1px 0 rgba(255,255,255,.90) !important;
+  }
+
+  .premium-speed-stat{
+    background:transparent !important;
+  }
+
+  .premium-speed-stat:not(:last-child)::after{
+    background:linear-gradient(180deg,transparent,rgba(7,22,43,.10),transparent) !important;
+  }
+
+  .stat-icon{
+    color:#0aa7a0 !important;
+    filter:drop-shadow(0 12px 20px rgba(14,176,170,.12)) !important;
+  }
+
+  .premium-speed-stat .speed-num{
+    color:#061326 !important;
+    text-shadow:none !important;
+  }
+
+  .premium-speed-stat .speed-num span{
+    color:#10bdb5 !important;
+  }
+
+  .premium-speed-stat .speed-label{
+    color:#4c5b70 !important;
+  }
+
+  .premium-pillar-card{
+    background:rgba(255,255,255,.82) !important;
+    border:1px solid rgba(7,22,43,.075) !important;
+    box-shadow:
+      0 18px 50px rgba(15,23,42,.055),
+      0 1px 2px rgba(15,23,42,.035),
+      inset 0 1px 0 rgba(255,255,255,.9) !important;
+  }
+
+  .premium-pillar-card:hover{
+    transform:translateY(-5px) !important;
+    border-color:rgba(14,176,170,.28) !important;
+    background:#fff !important;
+    box-shadow:
+      0 30px 80px rgba(15,23,42,.10),
+      0 4px 12px rgba(15,23,42,.055) !important;
+  }
+
+  .premium-pillar-icon{
+    color:#0aa7a0 !important;
+    background:
+      radial-gradient(circle at 36% 24%,rgba(255,255,255,.85),transparent 32%),
+      linear-gradient(180deg,rgba(14,176,170,.13),rgba(14,176,170,.055)) !important;
+    border:1px solid rgba(14,176,170,.18) !important;
+    box-shadow:
+      0 0 0 8px rgba(14,176,170,.035),
+      0 20px 36px rgba(14,176,170,.10) !important;
+  }
+
+  .premium-pillar-icon svg{
+    filter:none !important;
+  }
+
+  .premium-pillar-card h3{
+    color:#061326 !important;
+  }
+
+  .pillar-line{
+    background:#0eb0aa !important;
+  }
+
+  .premium-pillar-card p{
+    color:#4c5b70 !important;
+  }
+
+  .site-footer,
+  footer{
+    background:var(--navy) !important;
+    color:#d8e4f0 !important;
+    border-top:1px solid rgba(255,255,255,.06) !important;
+  }
+
+  .site-footer a,
+  footer a{
+    color:rgba(255,255,255,.62) !important;
+  }
+
+  .site-footer a:hover,
+  footer a:hover{
+    color:#fff !important;
+  }
+
+  @media(max-width:720px){
+    .speed-section,
+    .speed-section-premium{
+      padding:76px 18px !important;
+    }
+  }
+
+
+
+  /* ── UNIFIED PREMIUM ICON FAMILY ── */
+  .premium-svg-icon{width:24px;height:24px;display:block;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;fill:none;}
+  .premium-svg-icon .fill-soft{fill:currentColor;stroke:none;opacity:.16;}
+  .premium-svg-icon .fill-strong{fill:currentColor;stroke:none;opacity:.88;}
+  .action-icon,.transform-icon,.stat-icon,.premium-pillar-icon,.upload-icon,.premium-card-icon{
+    display:grid;place-items:center;flex:0 0 auto;
+    background:radial-gradient(circle at 34% 22%,rgba(255,255,255,.72),rgba(20,220,210,.16) 36%,rgba(20,220,210,.055) 76%);
+    border:1px solid rgba(20,220,210,.18);
+    color:#0eb0aa;
+    box-shadow:0 18px 42px rgba(14,176,170,.14),inset 0 1px 0 rgba(255,255,255,.42);
+    backdrop-filter:blur(14px);
+  }
+  .action-icon,.transform-icon{width:38px;height:38px;border-radius:14px;}
+  .action-icon .premium-svg-icon,.transform-icon .premium-svg-icon{width:21px;height:21px;}
+  .stat-icon{width:68px;height:68px;border-radius:24px;margin:0 auto 18px;}
+  .stat-icon .premium-svg-icon{width:34px;height:34px;}
+  .premium-pillar-icon{width:58px;height:58px;border-radius:20px;}
+  .premium-pillar-icon .premium-svg-icon{width:30px;height:30px;}
+  .premium-card-icon{width:118px;height:118px;border-radius:34px;margin:18px auto 26px;}
+  .premium-card-icon .premium-svg-icon{width:58px;height:58px;stroke-width:1.8;}
+  .upload-icon .premium-svg-icon{width:26px;height:26px;}
+  .transform-card.cloud .transform-icon,.transform-card.beta .transform-icon,.transform-card.soon .transform-icon{background:radial-gradient(circle at 34% 22%,rgba(255,255,255,.72),rgba(20,220,210,.14) 38%,rgba(20,220,210,.045) 76%);color:#0eb0aa;}
+  .transform-card:hover .transform-icon,.action-card:hover .action-icon,.premium-pillar-card:hover .premium-pillar-icon,.premium-speed-stat:hover .stat-icon,.premium-trust-card:hover .premium-card-icon{transform:translateY(-3px) scale(1.025);}
+
+
+
+  /* ── SPEED SECTION ICON FAMILY ALIGNMENT ── */
+  .private-chip .premium-mini-icon{
+    width:34px;
+    height:34px;
+    border-radius:13px;
+    display:grid;
+    place-items:center;
+    background:radial-gradient(circle at 34% 22%,rgba(255,255,255,.72),rgba(20,220,210,.16) 36%,rgba(20,220,210,.055) 76%);
+    border:1px solid rgba(20,220,210,.18);
+    color:#0eb0aa;
+    box-shadow:0 12px 28px rgba(14,176,170,.14),inset 0 1px 0 rgba(255,255,255,.42);
+    backdrop-filter:blur(14px);
+  }
+  .private-chip .premium-mini-icon .premium-svg-icon{width:20px;height:20px;}
+  .speed-section-premium .premium-svg-icon{stroke-width:2.05;}
+
+
+
+/* Refined performance section: no duplicate hero copy, same dark/teal product palette */
+.speed-section-refined{
+  background:
+    radial-gradient(circle at 50% 0%, rgba(132,209,205,.12), transparent 34%),
+    radial-gradient(circle at 8% 22%, rgba(14,176,170,.10), transparent 26%),
+    linear-gradient(180deg,#102b51 0%,#0b2748 48%,#071a32 100%) !important;
+  color:#fff !important;
+  padding:104px 28px !important;
+  border-top:1px solid rgba(255,255,255,.06);
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.speed-section-refined .speed-premium-inner{max-width:1180px;margin:0 auto;}
+.speed-section-head{text-align:center;max-width:780px;margin:0 auto 34px;}
+.speed-section-head .speed-eyebrow{display:inline-flex;align-items:center;gap:8px;margin-bottom:18px;color:var(--teal-soft);}
+.speed-section-head .speed-section-title{
+  font-family:Sora,sans-serif;
+  color:#fff;
+  font-size:clamp(2rem,4.4vw,4.2rem);
+  line-height:1.02;
+  letter-spacing:-.055em;
+  margin:0;
+}
+.speed-section-head .speed-section-sub{max-width:610px;margin:16px auto 0;color:rgba(255,255,255,.58);font-size:15.5px;line-height:1.7;}
+.refined-speed-stats{
+  display:grid !important;
+  grid-template-columns:repeat(3,1fr) !important;
+  gap:1px !important;
+  max-width:880px;
+  margin:0 auto 22px;
+  overflow:hidden;
+  border-radius:28px;
+  border:1px solid rgba(255,255,255,.13);
+  background:rgba(255,255,255,.08) !important;
+  box-shadow:0 28px 80px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.07);
+  backdrop-filter:blur(18px);
+}
+.speed-section-refined .premium-speed-stat{
+  min-height:190px;
+  padding:28px 20px;
+  border:0 !important;
+  border-right:1px solid rgba(255,255,255,.09) !important;
+  border-radius:0 !important;
+  background:rgba(255,255,255,.035) !important;
+  box-shadow:none !important;
+  text-align:center;
+}
+.speed-section-refined .premium-speed-stat:last-child{border-right:0 !important;}
+.speed-section-refined .stat-icon,
+.speed-section-refined .premium-pillar-icon{
+  background:linear-gradient(135deg,rgba(14,176,170,.20),rgba(132,209,205,.08));
+  border:1px solid rgba(132,209,205,.18);
+  color:var(--teal-soft);
+  box-shadow:0 14px 36px rgba(14,176,170,.16), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.speed-section-refined .speed-num{color:#fff;}
+.speed-section-refined .speed-num span{color:var(--teal-soft);}
+.speed-section-refined .speed-label{color:rgba(255,255,255,.58);}
+.refined-pillar-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:20px;}
+.speed-section-refined .premium-pillar-card{
+  background:rgba(255,255,255,.07) !important;
+  border:1px solid rgba(255,255,255,.12) !important;
+  border-radius:24px;
+  box-shadow:0 22px 70px rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.07) !important;
+  backdrop-filter:blur(18px);
+}
+.speed-section-refined .premium-pillar-card:hover{transform:translateY(-3px);border-color:rgba(132,209,205,.32) !important;background:rgba(255,255,255,.09) !important;}
+.speed-section-refined .premium-pillar-card h3{color:#fff;}
+.speed-section-refined .premium-pillar-card p{color:rgba(255,255,255,.56);}
+.speed-section-refined .pillar-line{background:linear-gradient(90deg,var(--teal-soft),transparent);}
+@media(max-width:900px){.refined-speed-stats,.refined-pillar-grid{grid-template-columns:1fr !important}.speed-section-refined .premium-speed-stat{border-right:0 !important;border-bottom:1px solid rgba(255,255,255,.09) !important}.speed-section-refined .premium-speed-stat:last-child{border-bottom:0 !important}}
+
+
+
+  /* ── LAUNCH READY: SEO MONETIZATION FOOTER ── */
+  .ad-slot{
+    margin:20px 0;
+    min-height:90px;
+    border-radius:16px;
+    display:grid;
+    place-items:center;
+    background:rgba(255,255,255,.045);
+    border:1px solid rgba(255,255,255,.08);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  .ad-slot span{
+    font-size:10px;
+    color:rgba(255,255,255,.28);
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    font-weight:900;
+  }
+  .site-footer.launch-footer{
+    padding:60px 28px;
+    border-top:1px solid rgba(255,255,255,.06);
+    background:var(--navy-deep);
+    color:rgba(255,255,255,.44);
+  }
+  .launch-footer .footer-inner{
+    max-width:1120px;
+    margin:0 auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:24px;
+  }
+  .footer-about{
+    max-width:360px;
+  }
+  .footer-about p{
+    margin-top:8px;
+    font-size:13px;
+    line-height:1.65;
+    color:rgba(255,255,255,.46);
+  }
+  .footer-brand .mark{
+    width:24px;
+    height:24px;
+    border-radius:7px;
+  }
+  .footer-links{
+    display:flex;
+    gap:24px;
+    list-style:none;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+  .footer-links a{
+    color:rgba(255,255,255,.50);
+    text-decoration:none;
+    font-size:13px;
+    transition:color .2s ease;
+  }
+  .footer-links a:hover{
+    color:#fff;
+  }
+  .footer-copy{
+    flex-basis:100%;
+    font-size:12px;
+    color:rgba(255,255,255,.30);
+  }
+
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+  <nav>
+    <a href="#" class="brand"><span class="mark"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="2" y="2" width="6" height="8" rx="1.5" fill="white"/><rect x="10" y="2" width="6" height="5" rx="1.5" fill="rgba(255,255,255,.65)"/><rect x="10" y="9" width="6" height="7" rx="1.5" fill="rgba(255,255,255,.85)"/><rect x="2" y="12" width="6" height="4" rx="1.5" fill="rgba(255,255,255,.55)"/></svg></span>StitchPDF</a>
+    <div class="nav-links"><a href="#tools">Tools</a><a href="#privacy">Privacy</a><a href="#performance">Performance</a></div>
+  </nav>
+
+  <div class="float-doc d1"></div><div class="float-doc d2"></div><div class="float-doc d3"></div><div class="float-doc d4"></div>
+
+  <main class="shell">
+    <section class="hero">
+      <div class="badge">Browser-native · Zero installation</div>
+      <h1>PDF tools designed<br>for <span>speed.</span></h1>
+      <p class="hero-sub">Merge, split, compress and convert PDFs instantly. No sign-up. No friction. Just results.</p>
+      <div class="upload-zone" id="uploadZone">
+        <div class="upload-icon"><svg class="premium-svg-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 31V8"/><path d="M15 17l9-9 9 9"/><path d="M10 32v5a3 3 0 0 0 3 3h22a3 3 0 0 0 3-3v-5"/></svg></div>
+        <div class="upload-copy">
+          <div class="upload-title" id="uploadTitle">Drop your PDFs here</div>
+          <div class="upload-hint" id="uploadHint">or browse to upload · up to 10 files · 500MB each</div>
+        </div>
+        <div class="upload-actions"><button class="primary" id="chooseBtn">Choose PDFs</button><button class="secondary" id="secondaryCta" onclick="document.getElementById('tools').scrollIntoView({behavior:'smooth'})">Explore Tools</button></div>
+        <input id="fileInput" type="file" accept="application/pdf,.pdf" multiple />
+      </div>
+      <div class="toast" id="toast"></div>
+    </section>
+
+    <section class="workspace" id="workspace" aria-live="polite">
+      <div class="panel">
+        <div class="panel-head">
+          <div><div class="panel-title" id="workspaceTitle">Workspace</div><div class="panel-sub" id="workspaceSub">Review your files and choose what to do next.</div></div>
+          <div class="workspace-head-actions">
+            <div class="metric" id="totalMetric">Total size: 0 MB</div>
+            <button class="compact-add-btn" id="addMoreBtn" type="button">+ Add PDFs</button>
+          </div>
+        </div>
+        <div class="file-grid" id="fileGrid"></div>
+        <div class="workspace-foot">
+          <div id="workspaceHint"><span style="color:var(--teal)">●</span> Files ready. Choose an action.</div>
+          <div style="display:flex;gap:16px"><button class="link-btn danger" id="clearBtn">Clear all</button></div>
+        </div>
+      </div>
+
+      <aside class="panel actions-panel">
+        <div class="recommend"><div class="kicker">Smart workspace</div><div class="text" id="recommendText">Upload PDFs to unlock actions.</div></div>
+
+        <div class="action-group"><div class="group-title">Organize</div>
+          <button class="action-card" data-action="merge" id="actionMerge"><div class="action-icon"><svg class="premium-svg-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="10" width="14" height="20" rx="3"/><rect x="26" y="18" width="14" height="20" rx="3"/><path d="M20 22h9"/><path d="M26 18l4 4-4 4"/></svg></div><div><div class="action-title">Merge PDFs</div><div class="action-desc">Combine 2–10 PDFs into one document.</div></div></button>
+          <button class="action-card" data-action="split" id="actionSplit"><div class="action-icon"><svg class="premium-svg-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 10h20a4 4 0 0 1 4 4v20"/><path d="M10 14v20a4 4 0 0 0 4 4h20"/><path d="M17 31l14-14"/><path d="M18 17h13v13"/></svg></div><div><div class="action-title">Split PDF</div><div class="action-desc">Single-file only. Disabled when 2+ PDFs are uploaded.</div></div></button>
+        </div>
+        <div class="action-group"><div class="group-title">Optimize</div>
+          <button class="action-card" data-action="compress" id="actionCompress"><div class="action-icon"><svg class="premium-svg-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M18 8v10H8"/><path d="M30 8v10h10"/><path d="M18 40V30H8"/><path d="M30 40V30h10"/><rect x="17" y="17" width="14" height="14" rx="3"/></svg></div><div><div class="action-title">Compress PDF</div><div class="action-desc">Single-file browser optimisation. Disabled when 2+ PDFs are uploaded.</div></div></button>
+        </div>
+        <div class="action-group"><div class="group-title">Convert</div>
+          <button class="action-card coming-soon-action" data-action="convert" id="actionConvert" disabled><div class="action-icon"><svg class="premium-svg-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 16h18"/><path d="M27 11l5 5-5 5"/><path d="M34 32H16"/><path d="M21 27l-5 5 5 5"/></svg></div><div><div class="action-title">Export (Convert)</div><div class="action-desc">Coming soon. PDF image exports and advanced conversions are staged next.</div></div></button>
+        </div>
+
+        <div class="settings" id="settingsPanel">
+          <div class="field"><div class="label">Selected action</div><div id="selectedActionLabel" style="font-weight:800">Choose an action</div></div>
+          <div class="field" id="outputField"><div class="label">Output name</div><div class="filename-row"><input id="outputName" value="Merged Document" maxlength="80" /><span class="suffix">.pdf</span></div></div>
+          <div class="field split-builder" id="splitRangeField" style="display:none">
+            <div class="label">Split workspace</div>
+            <div class="split-summary" id="splitSummary">Select pages visually, or enter a range below.</div>
+            <div class="split-toolbar">
+              <button type="button" class="split-chip" id="selectAllPages">Select all</button>
+              <button type="button" class="split-chip" id="selectOddPages">Odd</button>
+              <button type="button" class="split-chip" id="selectEvenPages">Even</button>
+              <button type="button" class="split-chip subtle" id="clearPages">Clear</button>
+            </div>
+            <div class="page-strip" id="pageStrip" aria-label="PDF page thumbnails"></div>
+            <div class="range-wrap">
+              <div class="label mini">Advanced range</div>
+              <input class="range-input" id="splitRanges" value="" placeholder="Example: 1-3, 5, 8-10" />
+              <div class="range-helper" id="splitRangeHelper">Click thumbnails to select pages. Selected pages will be extracted into one new PDF.</div>
+            </div>
+          </div>
+          <div class="field compress-builder" id="compressField" style="display:none">
+            <div class="label">Compression mode</div>
+            <div class="compress-options" role="radiogroup" aria-label="Compression mode">
+              <button type="button" class="compress-option active" data-compress="smaller">
+                <span class="compress-option-dot"></span>
+                <span class="compress-option-content"><span class="compress-option-title">Smaller file</span><span class="compress-option-desc">Best for scanned or image-heavy PDFs. Rebuilds pages as optimised images to reduce file size.</span></span>
+              </button>
+              <button type="button" class="compress-option" data-compress="balanced">
+                <span class="compress-option-dot"></span>
+                <span class="compress-option-content"><span class="compress-option-title">Balanced optimise</span><span class="compress-option-desc">Lossless cleanup. Repackages structure and metadata without rasterising text.</span></span>
+              </button>
+              <button type="button" class="compress-option" data-compress="safe">
+                <span class="compress-option-dot"></span>
+                <span class="compress-option-content"><span class="compress-option-title">Safe rebuild</span><span class="compress-option-desc">Highest fidelity. Best for contracts, forms, and formal documents.</span></span>
+              </button>
+            </div>
+            <div class="compression-note">Smaller file mode may reduce scanned/image-heavy PDFs by rebuilding pages as lower-weight images. StitchPDF will never replace your file with a larger output. If no smaller version is possible, the original is kept.</div>
+          </div>
+          <div class="field convert-builder" id="convertField" style="display:none">
+            <div class="transform-shell">
+              <div class="transform-header">
+                <div class="transform-kicker">Document Transformation</div>
+                <h3>Convert, export, and publish documents into production-ready formats.</h3>
+                <p>Browser-native exports for speed. Cloud reconstruction for advanced office workflows.</p>
+              </div>
+
+              <div class="transform-group">
+                <div class="transform-group-head">
+                  <div class="transform-group-title">Export as Images</div>
+                  <div class="transform-group-sub">Turn PDF pages into high-quality image assets.</div>
+                </div>
+                <div class="transform-grid">
+                  <button type="button" class="transform-card available active" data-transform="png" data-capability="browser">
+                    <div class="transform-top"><div class="transform-icon"><svg class="premium-svg-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="10" width="32" height="28" rx="5"/><circle cx="18" cy="20" r="3"/><path d="M12 34l9-9 7 7 4-4 6 6"/></svg></div><div class="transform-badge available">Available</div></div>
+                    <div class="transform-name">PDF → PNG</div>
+                    <div class="transform-copy">Best for screenshots, UI previews, design assets, and lossless exports.</div>
+                    <div class="transform-footer">Browser-native</div>
+                  </button>
+                  <button type="button" class="transform-card available" data-transform="jpg" data-capability="browser">
+                    <div class="transform-top"><div class="transform-icon"><svg class="premium-svg-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M18 8v10H8"/><path d="M30 8v10h10"/><path d="M18 40V30H8"/><path d="M30 40V30h10"/><rect x="17" y="17" width="14" height="14" rx="3"/></svg></div><div class="transform-badge available">Available</div></div>
+                    <div class="transform-name">PDF → JPG</div>
+                    <div class="transform-copy">Smaller lightweight exports ideal for sharing and email workflows.</div>
+                    <div class="transform-footer">Browser-native</div>
+                  </button>
+                  <button type="button" class="transform-card beta" data-transform="webp" data-capability="browser">
+                    <div class="transform-top"><div class="transform-icon"><svg class="premium-svg-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 16h18"/><path d="M27 11l5 5-5 5"/><path d="M34 32H16"/><path d="M21 27l-5 5 5 5"/></svg></div><div class="transform-badge beta">Beta</div></div>
+                    <div class="transform-name">PDF → WebP</div>
+                    <div class="transform-copy">Modern compressed image format with better size-to-quality ratio.</div>
+                    <div class="transform-footer">Experimental</div>
+                  </button>
+                </div>
+              </div>
+
+              <div class="transform-group">
+                <div class="transform-group-head">
+                  <div class="transform-group-title">Editable Documents</div>
+                  <div class="transform-group-sub">Convert PDFs into editable office document formats.</div>
+                </div>
+                <div class="transform-grid">
+                  <button type="button" class="transform-card cloud" data-transform="docx" data-capability="cloud">
+                    <div class="transform-top"><div class="transform-icon"><svg class="premium-svg-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M16 35h19a9 9 0 0 0 1-18 14 14 0 0 0-26 5 7 7 0 0 0 6 13Z"/><path d="M24 23v10"/><path d="M19 28l5 5 5-5"/></svg></div><div class="transform-badge cloud">Cloud</div></div>
+                    <div class="transform-name">PDF → Word</div>
+                    <div class="transform-copy">Extract editable text and structure into DOCX format.</div>
+                    <div class="transform-footer">Advanced OCR processing required</div>
+                  </button>
+                  <button type="button" class="transform-card cloud" data-transform="pptx" data-capability="cloud">
+                    <div class="transform-top"><div class="transform-icon"><svg class="premium-svg-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M16 35h19a9 9 0 0 0 1-18 14 14 0 0 0-26 5 7 7 0 0 0 6 13Z"/><path d="M24 23v10"/><path d="M19 28l5 5 5-5"/></svg></div><div class="transform-badge cloud">Cloud</div></div>
+                    <div class="transform-name">PDF → PowerPoint</div>
+                    <div class="transform-copy">Transform PDF pages into presentation-ready slides.</div>
+                    <div class="transform-footer">Layout reconstruction engine</div>
+                  </button>
+                  <button type="button" class="transform-card cloud" data-transform="xlsx" data-capability="cloud">
+                    <div class="transform-top"><div class="transform-icon"><svg class="premium-svg-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M16 35h19a9 9 0 0 0 1-18 14 14 0 0 0-26 5 7 7 0 0 0 6 13Z"/><path d="M24 23v10"/><path d="M19 28l5 5 5-5"/></svg></div><div class="transform-badge cloud">Cloud</div></div>
+                    <div class="transform-name">PDF → Excel</div>
+                    <div class="transform-copy">Extract tables and structured data into spreadsheets.</div>
+                    <div class="transform-footer">Table recognition processing</div>
+                  </button>
+                </div>
+              </div>
+
+              <div class="transform-group">
+                <div class="transform-group-head">
+                  <div class="transform-group-title">Publish & Share</div>
+                  <div class="transform-group-sub">Generate clean share-ready PDFs from documents and images.</div>
+                </div>
+                <div class="transform-grid">
+                  <button type="button" class="transform-card soon" data-transform="word-to-pdf" data-capability="soon" disabled>
+                    <div class="transform-top"><div class="transform-icon"><svg class="premium-svg-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 7h14l8 8v26H14z"/><path d="M28 7v8h8"/><path d="M19 24h14M19 30h14M19 36h9"/></svg></div><div class="transform-badge soon">Soon</div></div>
+                    <div class="transform-name">Word → PDF</div>
+                    <div class="transform-copy">Create polished PDFs from DOCX documents.</div>
+                    <div class="transform-footer">Coming soon</div>
+                  </button>
+                  <button type="button" class="transform-card available" data-transform="jpg-to-pdf" data-capability="images">
+                    <div class="transform-top"><div class="transform-icon"><svg class="premium-svg-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="10" width="32" height="28" rx="5"/><circle cx="18" cy="20" r="3"/><path d="M12 34l9-9 7 7 4-4 6 6"/></svg></div><div class="transform-badge available">Available</div></div>
+                    <div class="transform-name">JPG → PDF</div>
+                    <div class="transform-copy">Combine images into a clean multi-page PDF.</div>
+                    <div class="transform-footer">Browser-native</div>
+                  </button>
+                  <button type="button" class="transform-card available" data-transform="png-to-pdf" data-capability="images">
+                    <div class="transform-top"><div class="transform-icon"><svg class="premium-svg-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="10" width="32" height="28" rx="5"/><circle cx="18" cy="20" r="3"/><path d="M12 34l9-9 7 7 4-4 6 6"/></svg></div><div class="transform-badge available">Available</div></div>
+                    <div class="transform-name">PNG → PDF</div>
+                    <div class="transform-copy">Convert screenshots and visuals into production-ready PDFs.</div>
+                    <div class="transform-footer">Browser-native</div>
+                  </button>
+                </div>
+              </div>
+
+              <div class="convert-range-row" id="convertRangeBlock">
+                <div class="label mini">Pages to convert</div>
+                <input class="range-input" id="convertRanges" value="all" placeholder="all or 1-3, 5, 8-10" />
+                <div class="convert-note" id="convertNote">Selected: PDF → PNG. Browser-native conversion exports pages into a ZIP package.</div>
+              </div>
+            </div>
+          </div>
+          <input id="imageInput" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple style="display:none" />
+          <button class="execute" id="executeBtn" disabled>Choose an action</button>
+          <div class="progress-area" id="progressArea"><div id="progressLabel">Preparing…</div><div class="bar"><span id="progressBar"></span></div><div class="panel-sub" id="progressSub">Your files stay in this browser.</div></div>
+          <div class="result-area" id="resultArea">
+            <div class="recommend">
+              <div class="kicker">Success</div>
+              <div class="text" id="resultTitle">Your file is ready for download.</div>
+              <div class="panel-sub" id="resultMeta">Your file was processed locally in this browser.</div>
+            </div>
+            <div class="ad-slot" aria-label="Advertisement placeholder">
+              <span>Advertisement</span>
+            </div>
+            <div class="download-row">
+              <a class="mini-primary" id="downloadLink" href="#" download>Download PDF</a>
+              <a class="mini-secondary" id="openLink" href="#" target="_blank" rel="noreferrer">Open</a>
+            </div>
+            <button class="link-btn" id="continueBtn" style="margin-top:12px">Continue editing</button>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <div class="trust-strip"><span>✦ Up to 10 PDFs</span><span>⌁ Drag to reorder</span><span>⚿ Browser-first</span><span>✓ No login required</span></div>
+  </main>
+</div>
+
+<section class="marketing" id="tools">
+  <div class="marketing-inner">
+    <p style="color:var(--teal);font-weight:900;letter-spacing:.12em;text-transform:uppercase;margin-bottom:18px">PDF utilities</p>
+    <h2>Everything your documents need.</h2>
+    <p class="tools-intro">Organise and optimise PDFs with the core tools available now. Export, editable document reconstruction, and publishing workflows are clearly marked as coming soon.</p>
+    <div class="tools premium-tools">
+      <div class="premium-tool-card"><span class="premium-tool-status">AVAILABLE</span><div class="premium-tool-mini"><svg viewBox="0 0 24 24" fill="none"><path d="M7 7h10M17 7l-3-3m3 3-3 3M17 17H7m0 0 3-3m-3 3 3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="premium-tool-icon"><svg viewBox="0 0 220 170" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="102" cy="128" rx="72" ry="12" fill="#0EB0AA" opacity=".22"/><path d="M50 34h76l32 32v72H50V34Z" fill="url(#g1)" stroke="#8BE2DC" stroke-opacity=".65"/><path d="M126 34v33h32" stroke="#CFFAF7" stroke-opacity=".75"/><path d="M78 80h55M78 101h70M78 122h50" stroke="#DFFFFC" stroke-opacity=".75" stroke-width="7" stroke-linecap="round"/><path d="M92 53h76l32 32v72H92V53Z" fill="url(#g2)" stroke="#22C7BF" stroke-opacity=".85"/><path d="M168 53v33h32" stroke="#DFFFFC" stroke-opacity=".8"/><path d="M120 100h54M120 122h42" stroke="#DFFFFC" stroke-opacity=".82" stroke-width="7" stroke-linecap="round"/><defs><linearGradient id="g1" x1="50" y1="34" x2="158" y2="138"><stop stop-color="#7EE7E1" stop-opacity=".56"/><stop offset="1" stop-color="#102B51" stop-opacity=".68"/></linearGradient><linearGradient id="g2" x1="92" y1="53" x2="200" y2="157"><stop stop-color="#38F2E7" stop-opacity=".72"/><stop offset="1" stop-color="#102B51" stop-opacity=".76"/></linearGradient></defs></svg></div><h3>Merge PDF</h3><p>Combine multiple PDFs into a single, clean document. Reorder files with precision before creating the final PDF.</p></div>
+      <div class="premium-tool-card"><span class="premium-tool-status">AVAILABLE</span><div class="premium-tool-mini"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4v16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2 4"/><path d="M7 6h2M7 12h2M7 18h2M15 6h2M15 12h2M15 18h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div><div class="premium-tool-icon"><svg viewBox="0 0 220 170" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="112" cy="132" rx="76" ry="12" fill="#0EB0AA" opacity=".20"/><path d="M32 42h70l24 24v74H32V42Z" fill="url(#s1)" stroke="#8BE2DC" stroke-opacity=".55"/><path d="M102 42v25h24" stroke="#DFFFFC" stroke-opacity=".7"/><path d="M57 86h41M57 106h50" stroke="#E5FFFD" stroke-opacity=".65" stroke-width="7" stroke-linecap="round"/><path d="M118 42h70l24 24v74h-94V42Z" fill="url(#s2)" stroke="#22C7BF" stroke-opacity=".75"/><path d="M188 42v25h24" stroke="#DFFFFC" stroke-opacity=".8"/><path d="M143 86h42M143 106h49" stroke="#E5FFFD" stroke-opacity=".72" stroke-width="7" stroke-linecap="round"/><path d="M110 34v112" stroke="#22C7BF" stroke-width="5" stroke-dasharray="7 9" stroke-linecap="round"/><defs><linearGradient id="s1" x1="32" y1="42" x2="126" y2="140"><stop stop-color="#86F1EA" stop-opacity=".55"/><stop offset="1" stop-color="#102B51" stop-opacity=".78"/></linearGradient><linearGradient id="s2" x1="118" y1="42" x2="212" y2="140"><stop stop-color="#38F2E7" stop-opacity=".66"/><stop offset="1" stop-color="#102B51" stop-opacity=".78"/></linearGradient></defs></svg></div><h3>Split PDF</h3><p>Select pages visually, extract ranges, and create a new focused PDF from exactly the pages you need.</p></div>
+      <div class="premium-tool-card"><span class="premium-tool-status">AVAILABLE</span><div class="premium-tool-mini"><svg viewBox="0 0 24 24" fill="none"><path d="M8 8V4m0 0H4m4 0L4 8m12-4h4m0 0v4m0-4-4 4M8 16v4m0 0H4m4 0-4-4m12 4h4m0 0v-4m0 4-4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="premium-tool-icon"><svg viewBox="0 0 220 170" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="112" cy="133" rx="82" ry="13" fill="#0EB0AA" opacity=".20"/><path d="M52 36h70l25 25v76H52V36Z" fill="url(#c1)" stroke="#8BE2DC" stroke-opacity=".45"/><path d="M70 48h70l25 25v76H70V48Z" fill="url(#c2)" stroke="#8BE2DC" stroke-opacity=".55"/><path d="M88 60h70l25 25v76H88V60Z" fill="url(#c3)" stroke="#22C7BF" stroke-opacity=".8"/><path d="M158 60v26h25" stroke="#E5FFFD" stroke-opacity=".75"/><path d="M113 104h44M113 124h36" stroke="#E5FFFD" stroke-opacity=".75" stroke-width="7" stroke-linecap="round"/><circle cx="159" cy="122" r="39" fill="url(#c4)" stroke="#8BE2DC" stroke-opacity=".65"/><path d="M135 124a24 24 0 0 1 48 0" stroke="#2BF4EC" stroke-width="8" stroke-linecap="round"/><path d="M159 123l20-18" stroke="#E8FFFD" stroke-width="7" stroke-linecap="round"/><circle cx="159" cy="123" r="6" fill="#2BF4EC"/><defs><linearGradient id="c1" x1="52" y1="36" x2="147" y2="137"><stop stop-color="#7EE7E1" stop-opacity=".38"/><stop offset="1" stop-color="#102B51" stop-opacity=".75"/></linearGradient><linearGradient id="c2" x1="70" y1="48" x2="165" y2="149"><stop stop-color="#7EE7E1" stop-opacity=".46"/><stop offset="1" stop-color="#102B51" stop-opacity=".8"/></linearGradient><linearGradient id="c3" x1="88" y1="60" x2="183" y2="161"><stop stop-color="#38F2E7" stop-opacity=".58"/><stop offset="1" stop-color="#102B51" stop-opacity=".86"/></linearGradient><linearGradient id="c4" x1="128" y1="91" x2="189" y2="153"><stop stop-color="#8BE2DC" stop-opacity=".35"/><stop offset="1" stop-color="#102B51" stop-opacity=".88"/></linearGradient></defs></svg></div><h3>Compress PDF</h3><p>Optimise scanned and image-heavy PDFs safely. StitchPDF keeps the original if no smaller output is possible.</p></div>
+      <div class="premium-tool-card coming-soon"><span class="premium-tool-status">COMING SOON</span><div class="premium-tool-mini"><svg viewBox="0 0 24 24" fill="none"><path d="M7 7h8l3 3v7H7V7Z" stroke="currentColor" stroke-width="1.7"/><path d="M15 7v3h3M10 13h5M12 10v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div><div class="premium-tool-icon"><svg viewBox="0 0 220 170" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="112" cy="132" rx="72" ry="12" fill="#82B7DC" opacity=".16"/><path d="M70 36h86l28 28v86H70V36Z" fill="url(#e1)" stroke="#9FC9EA" stroke-opacity=".45"/><path d="M156 36v29h28" stroke="#CFEAFF" stroke-opacity=".65"/><rect x="43" y="78" width="60" height="52" rx="10" fill="url(#e2)" stroke="#B4DBF6" stroke-opacity=".55"/><text x="55" y="111" font-size="20" fill="#D9F2FF" font-family="Arial" font-weight="700">PNG</text><rect x="126" y="91" width="58" height="50" rx="10" fill="url(#e3)" stroke="#B4DBF6" stroke-opacity=".45"/><text x="139" y="123" font-size="20" fill="#D9F2FF" font-family="Arial" font-weight="700">JPG</text><defs><linearGradient id="e1" x1="70" y1="36" x2="184" y2="150"><stop stop-color="#88BFEA" stop-opacity=".38"/><stop offset="1" stop-color="#102B51" stop-opacity=".88"/></linearGradient><linearGradient id="e2" x1="43" y1="78" x2="103" y2="130"><stop stop-color="#90CAF6" stop-opacity=".42"/><stop offset="1" stop-color="#102B51" stop-opacity=".88"/></linearGradient><linearGradient id="e3" x1="126" y1="91" x2="184" y2="141"><stop stop-color="#90CAF6" stop-opacity=".35"/><stop offset="1" stop-color="#102B51" stop-opacity=".9"/></linearGradient></defs></svg></div><h3>Export (Convert)</h3><p>Convert PDFs to images and other export formats. High quality conversion workflows are staged next.</p><div class="premium-tool-tags"><span>PDF → PNG</span><span>PDF → JPG</span></div></div>
+      <div class="premium-tool-card coming-soon"><span class="premium-tool-status">COMING SOON</span><div class="premium-tool-mini"><svg viewBox="0 0 24 24" fill="none"><path d="M5 19l4-1 9-9-3-3-9 9-1 4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 7l3 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div><div class="premium-tool-icon"><svg viewBox="0 0 220 170" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="115" cy="132" rx="78" ry="12" fill="#82B7DC" opacity=".16"/><path d="M58 34h86l30 30v88H58V34Z" fill="url(#ed1)" stroke="#A9D4F3" stroke-opacity=".5"/><path d="M144 34v31h30" stroke="#DDF2FF" stroke-opacity=".65"/><path d="M82 96h62M82 119h44" stroke="#DDF2FF" stroke-opacity=".62" stroke-width="7" stroke-linecap="round"/><path d="M95 82l17-35h9l17 35h-10l-4-10h-17l-4 10H95Zm15-18h11l-5-14-6 14Z" fill="#DDF2FF" opacity=".78"/><path d="M145 126l42-42 18 18-42 42-24 6 6-24Z" fill="url(#ed2)" stroke="#A9D4F3" stroke-opacity=".55"/><defs><linearGradient id="ed1" x1="58" y1="34" x2="174" y2="152"><stop stop-color="#90CAF6" stop-opacity=".36"/><stop offset="1" stop-color="#102B51" stop-opacity=".9"/></linearGradient><linearGradient id="ed2" x1="145" y1="84" x2="205" y2="150"><stop stop-color="#CFEAFF" stop-opacity=".72"/><stop offset="1" stop-color="#193B68" stop-opacity=".92"/></linearGradient></defs></svg></div><h3>Editable Documents</h3><p>Turn static PDFs into editable Word, Excel, and presentation formats with document reconstruction.</p><div class="premium-tool-tags"><span>PDF → Word</span><span>PDF → Excel</span><span>PDF → PowerPoint</span></div></div>
+      <div class="premium-tool-card coming-soon"><span class="premium-tool-status">COMING SOON</span><div class="premium-tool-mini"><svg viewBox="0 0 24 24" fill="none"><path d="M8 12h8M16 12l-3-3m3 3-3 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 8v8a2 2 0 0 0 2 2h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div><div class="premium-tool-icon"><svg viewBox="0 0 220 170" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="120" cy="132" rx="82" ry="12" fill="#82B7DC" opacity=".16"/><path d="M70 121h98a34 34 0 0 0 5-67 48 48 0 0 0-89-14 39 39 0 0 0-14 81Z" fill="url(#sh1)" stroke="#9FC9EA" stroke-opacity=".55"/><path d="M95 112l29-29a22 22 0 0 1 31 31l-13 13" stroke="#CFEAFF" stroke-width="12" stroke-linecap="round"/><path d="M128 85l-29 29a22 22 0 0 0 31 31l13-13" stroke="#83BDEC" stroke-width="12" stroke-linecap="round"/><path d="M115 114l31-31" stroke="#102B51" stroke-opacity=".65" stroke-width="7" stroke-linecap="round"/><defs><linearGradient id="sh1" x1="57" y1="34" x2="188" y2="121"><stop stop-color="#90CAF6" stop-opacity=".38"/><stop offset="1" stop-color="#102B51" stop-opacity=".92"/></linearGradient></defs></svg></div><h3>Publish & Share</h3><p>Create share-ready documents, secure links, permissions, and controlled publishing workflows.</p><div class="premium-tool-tags"><span>Secure links</span><span>Permissions</span><span>Tracking</span></div></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="trust-section premium-trust-section" id="privacy">
+  <div class="trust-inner">
+    <p class="eyebrow" style="text-align:center">Privacy-first architecture</p>
+    <h2 class="trust-title">Your documents stay yours.</h2>
+    <div class="trust-grid premium-trust-grid">
+      <div class="trust-card premium-trust-card">
+        <span class="tool-badge live premium-badge">Private</span>
+        <div class="premium-card-icon shield-icon" aria-hidden="true"><svg class="premium-svg-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 39 11v11c0 10-6 18-15 21C15 40 9 32 9 22V11z"/><path d="m17 24 5 5 10-11"/></svg></div>
+        <h3>No account required</h3>
+        <p>Everything runs directly in your browser. No login, no account creation, and no unnecessary friction.</p>
+      </div>
+
+      <div class="trust-card premium-trust-card">
+        <span class="tool-badge live premium-badge">Focused</span>
+        <div class="premium-card-icon target-icon" aria-hidden="true"><svg class="premium-svg-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="22" cy="26" r="14"/><circle cx="22" cy="26" r="7"/><path d="M32 16 41 7"/><path d="M34 7h7v7"/><path d="M22 26 41 7"/></svg></div>
+        <h3>No feature bloat</h3>
+        <p>Only the tools you actually need. Merge, split, and convert documents with a clean, focused workflow.</p>
+      </div>
+
+      <div class="trust-card premium-trust-card">
+        <span class="tool-badge live premium-badge">Browser-first</span>
+        <div class="premium-card-icon cloud-icon-premium" aria-hidden="true"><svg class="premium-svg-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="10" width="34" height="28" rx="5"/><path d="M7 18h34"/><path d="M14 14h.1M20 14h.1"/><path d="M18 28h12"/></svg></div>
+        <h3>No backend required</h3>
+        <p>Core processing happens locally in your browser for faster, more private document workflows.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="speed-section speed-section-premium speed-section-refined" id="performance">
+  <div class="speed-inner speed-premium-inner">
+    <div class="speed-section-head">
+      <p class="eyebrow speed-eyebrow">Built for speed</p>
+      <h2 class="speed-section-title">Performance without the wait.</h2>
+      <p class="speed-section-sub">Browser-native processing, instant feedback, and a focused toolset built for everyday PDF work.</p>
+    </div>
+
+    <div class="speed-stats premium-speed-stats refined-speed-stats">
+      <div class="speed-stat premium-speed-stat">
+        <div class="stat-icon"><svg class="premium-svg-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="25" r="14"></circle><path d="M24 11V6M18 6h12M34 14l3-3"></path><path d="M24 18l-4 9h7l-3 7 8-11h-7l3-5z"></path></svg></div>
+        <div class="speed-num">&lt;<span>2</span>s</div>
+        <div class="speed-label">Average processing time</div>
+      </div>
+      <div class="speed-stat premium-speed-stat">
+        <div class="stat-icon"><svg class="premium-svg-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 15h12l3 5h13v19H10z"></path><path d="M14 28h20M14 34h13"></path><path d="M16 15v-4h10"></path></svg></div>
+        <div class="speed-num"><span>100</span>MB</div>
+        <div class="speed-label">Max file size supported</div>
+      </div>
+      <div class="speed-stat premium-speed-stat">
+        <div class="stat-icon"><svg class="premium-svg-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="3"></rect><rect x="27" y="9" width="12" height="12" rx="3"></rect><rect x="9" y="27" width="12" height="12" rx="3"></rect><rect x="27" y="27" width="12" height="12" rx="3"></rect><path d="M21 15h6M21 33h6M15 21v6M33 21v6"></path></svg></div>
+        <div class="speed-num"><span>3</span></div>
+        <div class="speed-label">Core tools available</div>
+      </div>
+    </div>
+
+    <div class="premium-pillar-grid refined-pillar-grid">
+      <article class="premium-pillar-card">
+        <div class="premium-pillar-icon"><svg class="premium-svg-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M27 5 11 27h12l-2 16 16-24H25z"></path><path d="M15 27h8"></path></svg></div>
+        <div><h3>Zero installation</h3><span class="pillar-line"></span><p>Works entirely in your browser. No downloads, no plugins, no setup.</p></div>
+      </article>
+      <article class="premium-pillar-card">
+        <div class="premium-pillar-icon"><svg class="premium-svg-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="15" y="5" width="18" height="38" rx="5"></rect><path d="M22 36h4"></path><path d="M20 11h8"></path></svg></div>
+        <div><h3>Mobile optimised</h3><span class="pillar-line"></span><p>Native-feeling experience on mobile. Upload directly from your camera roll.</p></div>
+      </article>
+      <article class="premium-pillar-card">
+        <div class="premium-pillar-icon"><svg class="premium-svg-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="14" width="20" height="20" rx="4"></rect><path d="M9 18h5M9 24h5M9 30h5M34 18h5M34 24h5M34 30h5M18 9v5M24 9v5M30 9v5M18 34v5M24 34v5M30 34v5"></path><path d="m21 21-4 3 4 3M27 21l4 3-4 3"></path></svg></div>
+        <div><h3>Browser-native engine</h3><span class="pillar-line"></span><p>WebAssembly-powered PDF processing. No server latency. Outputs are instant.</p></div>
+      </article>
+      <article class="premium-pillar-card">
+        <div class="premium-pillar-icon"><svg class="premium-svg-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 34a14 14 0 1 1 28 0"></path><path d="M24 34l8-12"></path><path d="M14 34h20"></path><path d="M14 24h4M34 24h-4M30 13l-2 5"></path></svg></div>
+        <div><h3>Instant conversions</h3><span class="pillar-line"></span><p>Results are ready in seconds for most documents. No queues. No delays.</p></div>
+      </article>
+      <article class="premium-pillar-card">
+        <div class="premium-pillar-icon"><svg class="premium-svg-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 39 11v11c0 10-6 18-15 21C15 40 9 32 9 22V11z"></path><path d="m17 24 5 5 10-11"></path></svg></div>
+        <div><h3>Secure &amp; private</h3><span class="pillar-line"></span><p>Your files stay on your device. We never upload, store, or access your data.</p></div>
+      </article>
+      <article class="premium-pillar-card">
+        <div class="premium-pillar-icon"><svg class="premium-svg-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17"></circle><path d="m16 24 5 5 11-12"></path><path d="M24 7v5M24 36v5M7 24h5M36 24h5"></path></svg></div>
+        <div><h3>Reliable performance</h3><span class="pillar-line"></span><p>Optimised for speed and stability so you can get work done without interruptions.</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="final-cta">
+  <div class="cta-inner">
+    <p class="eyebrow" style="color:var(--teal)">Ready to start</p>
+    <h2 class="cta-title">Your documents,<br>beautifully handled.</h2>
+    <p class="cta-copy">No sign-up. No subscription. Just drop a file and get to work exactly as it should be.</p>
+    <p class="cta-note">Free forever · No account required · Files auto-deleted</p>
+  </div>
+</section>
+
+<footer class="site-footer launch-footer">
+  <div class="footer-inner">
+    <div class="footer-about">
+      <a href="/" class="footer-brand"><span class="mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="2" y="2" width="6" height="8" rx="1.5" fill="white"/><rect x="10" y="2" width="6" height="5" rx="1.5" fill="rgba(255,255,255,.65)"/><rect x="10" y="9" width="6" height="7" rx="1.5" fill="rgba(255,255,255,.85)"/><rect x="2" y="12" width="6" height="4" rx="1.5" fill="rgba(255,255,255,.55)"/></svg></span>StitchPDF</a>
+      <p>Processing is 100% local. Your files never leave your device.</p>
+    </div>
+    <ul class="footer-links">
+      <li><a href="#tools">Merge PDF</a></li>
+      <li><a href="#tools">Split PDF</a></li>
+      <li><a href="#tools">Compress PDF</a></li>
+      <li><a href="#tools">Export (Convert)</a></li>
+      <li><a href="/privacy">Privacy Policy</a></li>
+      <li><a href="/terms">Terms</a></li>
+      <li><a href="/about">About</a></li>
+      <li><a href="/api">API</a></li>
+    </ul>
+    <p class="footer-copy">© 2025 StitchPDF. All rights reserved.</p>
+  </div>
+</footer>
+
+
+<div class="cloud-modal" id="cloudModal" role="dialog" aria-modal="true" aria-labelledby="cloudModalTitle">
+  <div class="cloud-card">
+    <div class="cloud-icon">☁</div>
+    <div class="cloud-title" id="cloudModalTitle">Advanced conversion</div>
+    <p class="cloud-copy" id="cloudModalCopy">This conversion requires cloud document reconstruction and OCR processing.</p>
+    <div class="cloud-actions">
+      <button class="cloud-primary" id="notifyBtn" type="button">Notify me when available</button>
+      <button class="cloud-secondary" id="closeCloudModal" type="button">Continue with browser-native tools</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MAX_FILES = 10;
+const MAX_SIZE = 500 * 1024 * 1024;
+let files = [];
+let selectedAction = null;
+let resultUrl = null;
+let selectedSplitPages = new Set();
+let splitThumbCache = new Map();
+let compressionMode = 'smaller';
+let convertFormat = 'png';
+let transformChoice = 'png';
+
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
+const els = {
+  app: document.getElementById('app'), input: document.getElementById('fileInput'), choose: document.getElementById('chooseBtn'), zone: document.getElementById('uploadZone'),
+  toast: document.getElementById('toast'), grid: document.getElementById('fileGrid'), workspaceTitle: document.getElementById('workspaceTitle'), workspaceSub: document.getElementById('workspaceSub'), total: document.getElementById('totalMetric'), hint: document.getElementById('workspaceHint'), add: document.getElementById('addMoreBtn'), clear: document.getElementById('clearBtn'),
+  recommend: document.getElementById('recommendText'), settings: document.getElementById('settingsPanel'), actionLabel: document.getElementById('selectedActionLabel'), execute: document.getElementById('executeBtn'), output: document.getElementById('outputName'), outputField: document.getElementById('outputField'), splitField: document.getElementById('splitRangeField'), splitRanges: document.getElementById('splitRanges'), splitHelper: document.getElementById('splitRangeHelper'), splitSummary: document.getElementById('splitSummary'), pageStrip: document.getElementById('pageStrip'), selectAll: document.getElementById('selectAllPages'), selectOdd: document.getElementById('selectOddPages'), selectEven: document.getElementById('selectEvenPages'), clearPages: document.getElementById('clearPages'), compressField: document.getElementById('compressField'), convertField: document.getElementById('convertField'), convertRanges: document.getElementById('convertRanges'), progressArea: document.getElementById('progressArea'), progressBar: document.getElementById('progressBar'), progressLabel: document.getElementById('progressLabel'), progressSub: document.getElementById('progressSub'), resultArea: document.getElementById('resultArea'), resultTitle: document.getElementById('resultTitle'), resultMeta: document.getElementById('resultMeta'), download: document.getElementById('downloadLink'), open: document.getElementById('openLink'), continue: document.getElementById('continueBtn'), imageInput: document.getElementById('imageInput'), cloudModal: document.getElementById('cloudModal'), cloudTitle: document.getElementById('cloudModalTitle'), cloudCopy: document.getElementById('cloudModalCopy'), closeCloud: document.getElementById('closeCloudModal'), notify: document.getElementById('notifyBtn')
+};
+
+function fmt(bytes){ if(bytes<1024*1024) return (bytes/1024).toFixed(1)+' KB'; return (bytes/1024/1024).toFixed(1)+' MB'; }
+function uid(){ return Math.random().toString(36).slice(2)+Date.now().toString(36); }
+function showToast(msg){ els.toast.textContent = msg; els.toast.classList.add('show'); setTimeout(()=>els.toast.classList.remove('show'), 4200); }
+
+
+els.uploadTitle = document.getElementById('uploadTitle');
+els.uploadHint = document.getElementById('uploadHint');
+els.secondaryCta = document.getElementById('secondaryCta');
+els.choose.onclick = () => els.input.click();
+els.add.onclick = () => els.input.click();
+els.clear.onclick = () => { files = []; selectedAction = null; selectedSplitPages.clear(); splitThumbCache.clear(); revokeResult(); render(); };
+els.input.onchange = e => addFiles([...e.target.files]);
+if(els.imageInput){
+  els.imageInput.onchange = e => createPDFFromImages([...e.target.files], transformChoice);
+}
+if(els.closeCloud){ els.closeCloud.onclick = () => els.cloudModal?.classList.remove('active'); }
+if(els.notify){ els.notify.onclick = () => { els.cloudModal?.classList.remove('active'); showToast('Noted. This advanced conversion will be added to the cloud engine roadmap.'); }; }
+if(els.cloudModal){ els.cloudModal.addEventListener('click', e => { if(e.target === els.cloudModal) els.cloudModal.classList.remove('active'); }); }
+
+['dragenter','dragover'].forEach(ev => els.zone.addEventListener(ev, e => { e.preventDefault(); els.zone.classList.add('drag-over'); }));
+['dragleave','drop'].forEach(ev => els.zone.addEventListener(ev, e => { e.preventDefault(); els.zone.classList.remove('drag-over'); }));
+els.zone.addEventListener('drop', e => addFiles([...e.dataTransfer.files]));
+
+// Workspace-level add-more drag/drop. Once files exist, the workspace is the upload surface.
+const workspaceDrop = document.getElementById('workspace');
+if (workspaceDrop) {
+  ['dragenter','dragover'].forEach(ev => workspaceDrop.addEventListener(ev, e => {
+    e.preventDefault();
+    if (files.length) workspaceDrop.classList.add('drag-over');
+  }));
+  ['dragleave','drop'].forEach(ev => workspaceDrop.addEventListener(ev, e => {
+    e.preventDefault();
+    workspaceDrop.classList.remove('drag-over');
+  }));
+  workspaceDrop.addEventListener('drop', e => {
+    if (files.length) addFiles([...e.dataTransfer.files]);
+  });
+}
+
+function addFiles(incoming){
+  const accepted = [];
+  for(const f of incoming){
+    if(files.length + accepted.length >= MAX_FILES){ showToast('For now StitchPDF supports up to 10 PDFs per workspace.'); break; }
+    if(!f.name.toLowerCase().endsWith('.pdf') && f.type !== 'application/pdf'){ showToast(`${f.name} is not a PDF.`); continue; }
+    if(f.size > MAX_SIZE){ showToast(`${f.name} exceeds the 500MB limit.`); continue; }
+    if(files.some(x => x.name === f.name && x.size === f.size) || accepted.some(x => x.name === f.name && x.size === f.size)){
+      showToast(`${f.name} is already in the workspace.`);
+      continue;
+    }
+    accepted.push({ id: uid(), file:f, name:f.name, size:f.size, pages:null, thumbnail:null, status:'analyzing', error:null });
+  }
+  if(!accepted.length) return;
+  files.push(...accepted);
+  const wasEmpty = files.length === accepted.length;
+  document.body.classList.add('workspace-active');
+  render();
+  accepted.forEach(analyzeFile);
+  els.input.value = '';
+  if(wasEmpty){
+    setTimeout(() => document.getElementById('workspace')?.scrollIntoView({ behavior:'smooth', block:'start' }), 180);
+  }
+}
+
+async function analyzeFile(item){
+  try{
+    const buf = await item.file.arrayBuffer();
+
+    // Reject encrypted, damaged, or unsupported PDFs upfront.
+    // They should not remain in the workspace because they break downstream actions.
+    try{
+      await PDFLib.PDFDocument.load(buf.slice(0), { ignoreEncryption:false });
+    }catch(libErr){
+      throw new Error('blocked_pdf');
+    }
+
+    const loading = pdfjsLib.getDocument({ data: buf.slice(0), password: '' });
+    const pdf = await loading.promise;
+    item.pages = pdf.numPages;
+    const page = await pdf.getPage(1);
+    const viewport = page.getViewport({ scale: .20 });
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = viewport.width; canvas.height = viewport.height;
+    await page.render({ canvasContext: ctx, viewport }).promise;
+    item.thumbnail = canvas.toDataURL('image/png');
+    item.status = 'ready';
+    item.error = null;
+  }catch(err){
+    files = files.filter(f => f.id !== item.id);
+    showToast(`${item.name} was not added. Encrypted, damaged, or unsupported PDFs are not allowed.`);
+  }
+  render();
+}
+
+function render(){
+  if(files.length) document.body.classList.add('workspace-active'); else document.body.classList.remove('workspace-active');
+  if(els.uploadTitle){
+    els.uploadTitle.textContent = files.length ? 'Add more PDFs' : 'Drop your PDFs here';
+    els.uploadHint.textContent = files.length ? `${files.length}/10 selected · drop more files here` : 'or browse to upload · up to 10 files · 500MB each';
+    els.choose.textContent = files.length ? 'Add PDFs' : 'Choose PDFs';
+  }
+  els.workspaceTitle.textContent = `${files.length} file${files.length===1?'':'s'} in workspace`;
+  els.workspaceSub.textContent = files.length ? 'Review, reorder, then choose the action you want.' : 'Upload PDFs to begin.';
+  els.total.textContent = `Total size: ${fmt(files.reduce((s,x)=>s+x.size,0))}`;
+  els.grid.innerHTML = files.map((it,i)=>fileHTML(it,i)).join('');
+  bindFileButtons();
+  renderActions();
+}
+
+function fileHTML(it,i){
+  const statusClass = it.status === 'ready' ? 'good' : it.status === 'invalid' ? 'bad' : '';
+  const thumb = it.thumbnail ? `<img src="${it.thumbnail}" alt="Preview of ${it.name}">` : `<span class="thumb-fallback">PDF</span>`;
+  return `<div class="file-card ${it.status==='invalid'?'invalid':''}" draggable="true" data-id="${it.id}">
+    <div class="drag-handle" title="Drag to reorder">⋮⋮</div>
+    <div style="display:grid;place-items:center;gap:6px"><div class="order-pill">${i+1}</div></div>
+    <div class="thumb">${thumb}</div>
+    <div class="file-info"><div class="file-name" title="${it.name}">${it.name}</div><div class="file-meta"><span>${fmt(it.size)}</span><span>•</span><span>${it.pages?it.pages+' pages':'Analyzing pages'}</span></div>${it.error?`<div class="file-error">${it.error}</div>`:''}</div>
+    <div class="file-actions"><span class="status ${statusClass}">${it.status==='ready'?'Ready':it.status==='invalid'?'Blocked':'Checking'}</span><button class="icon-btn up" title="Move up" data-id="${it.id}" ${i===0?'disabled':''}>↑</button><button class="icon-btn down" title="Move down" data-id="${it.id}" ${i===files.length-1?'disabled':''}>↓</button><button class="icon-btn remove" title="Remove file" data-id="${it.id}">Remove</button></div>
+  </div>`;
+}
+
+function bindFileButtons(){
+  document.querySelectorAll('.remove').forEach(b=>b.onclick=()=>{ files = files.filter(f=>f.id!==b.dataset.id); selectedSplitPages.clear(); splitThumbCache.clear(); render(); });
+  document.querySelectorAll('.up').forEach(b=>b.onclick=()=>move(b.dataset.id,-1));
+  document.querySelectorAll('.down').forEach(b=>b.onclick=()=>move(b.dataset.id,1));
+  let dragId = null;
+  document.querySelectorAll('.file-card').forEach(card=>{
+    card.ondragstart=()=>{ dragId=card.dataset.id; card.style.opacity=.45; };
+    card.ondragend=()=>{ card.style.opacity=''; dragId=null; };
+    card.ondragover=e=>e.preventDefault();
+    card.ondrop=e=>{ e.preventDefault(); const target=card.dataset.id; if(dragId&&dragId!==target){ const from=files.findIndex(f=>f.id===dragId); const to=files.findIndex(f=>f.id===target); const [m]=files.splice(from,1); files.splice(to,0,m); render(); } };
+  });
+}
+function move(id,dir){ const i=files.findIndex(f=>f.id===id); const j=i+dir; if(j<0||j>=files.length)return; [files[i],files[j]]=[files[j],files[i]]; render(); }
+
+function renderActions(){
+  const valid = files.filter(f=>f.status==='ready');
+  const invalid = files.filter(f=>f.status==='invalid');
+  const count = files.length;
+  let rec = 'Upload PDFs to unlock workspace actions.';
+  if(count===1) rec = '1 PDF detected. Split or compress are recommended.';
+  if(count>=2) rec = `${count} PDFs detected. Merge is available when all files are ready.`;
+  if(invalid.length) rec = `${invalid.length} unsupported file${invalid.length>1?'s were':' was'} blocked.`;
+  els.recommend.textContent = rec;
+  document.getElementById('actionMerge').disabled = !(count>=2 && count<=MAX_FILES && invalid.length===0);
+  document.getElementById('actionSplit').disabled = !(count===1 && invalid.length===0);
+  document.getElementById('actionCompress').disabled = !(count===1 && invalid.length===0);
+  document.getElementById('actionConvert').disabled = true;
+  els.hint.innerHTML = count>=2 ? '<span style="color:var(--teal)">●</span> Multiple PDFs detected. Merge is available; Split and Compress need one file.' : count===1 ? '<span style="color:var(--teal)">●</span> One PDF ready. Choose Split or Compress.' : '<span style="color:var(--teal)">●</span> Add PDFs to begin.';
+  document.querySelectorAll('.action-card').forEach(btn=>{
+    btn.classList.toggle('active', btn.dataset.action === selectedAction);
+    btn.onclick=()=>selectAction(btn.dataset.action);
+  });
+  updateSettings();
+}
+
+function selectAction(action){
+  if(action === 'convert'){ toast('Export and advanced conversion workflows are coming soon.'); return; }
+  selectedAction = action;
+  if(action === 'split') initialiseSplitWorkspace();
+  if(action !== 'split'){ selectedSplitPages.clear(); syncRangeFromSelection(); }
+  els.resultArea.classList.remove('active');
+  els.progressArea.classList.remove('active');
+  document.querySelectorAll('.action-card').forEach(b=>b.classList.toggle('active', b.dataset.action===action));
+  updateSettings();
+}
+
+function updateSettings(){
+  if(!selectedAction){
+    els.settings.classList.toggle('active', files.length>0);
+    els.actionLabel.textContent='Choose an action';
+    els.execute.textContent='Choose an action';
+    els.execute.disabled=true;
+    els.outputField.style.display='none';
+    if(els.splitField) els.splitField.style.display='none';
+    if(els.compressField) els.compressField.style.display='none';
+    if(els.convertField) els.convertField.style.display='none';
+    return;
+  }
+
+  els.settings.classList.add('active');
+  const labels = { merge:'Merge PDFs', split:'Split PDF', compress:'Compress PDF', convert:'Document Transformation' };
+  if(files.length > 1 && ['split','compress'].includes(selectedAction)){
+    selectedAction = 'merge';
+    document.querySelectorAll('.action-card').forEach(b=>b.classList.toggle('active', b.dataset.action==='merge'));
+  }
+  els.actionLabel.textContent = labels[selectedAction];
+
+  els.outputField.style.display = (selectedAction==='merge' || selectedAction==='split' || selectedAction==='compress' || selectedAction==='convert') ? 'block' : 'none';
+  if(els.splitField) els.splitField.style.display = selectedAction==='split' ? 'block' : 'none';
+  if(els.compressField) els.compressField.style.display = selectedAction==='compress' ? 'block' : 'none';
+  if(els.convertField) els.convertField.style.display = selectedAction==='convert' ? 'block' : 'none';
+  if(selectedAction==='split') renderSplitWorkspace();
+
+  if(selectedAction === 'merge' && (!els.output.value || els.output.value === 'Split Document')) els.output.value = 'Merged Document';
+  if(selectedAction === 'split' && (!els.output.value || els.output.value === 'Merged Document' || els.output.value === 'Compressed Document')) els.output.value = 'Split Document';
+  if(selectedAction === 'compress' && (!els.output.value || els.output.value === 'Merged Document' || els.output.value === 'Split Document' || els.output.value === 'Converted Pages')) els.output.value = 'Compressed Document';
+  if(selectedAction === 'convert' && (!els.output.value || els.output.value === 'Merged Document' || els.output.value === 'Split Document' || els.output.value === 'Compressed Document')) els.output.value = transformChoice.includes('to-pdf') ? 'Image Document' : 'Converted Pages';
+
+  const allReady = files.length >= 1 && files.every(f=>f.status==='ready');
+  const mergeReady = selectedAction === 'merge' && files.length >= 2 && files.length <= MAX_FILES && allReady;
+  const splitReady = selectedAction === 'split' && files.length === 1 && allReady && selectedSplitPages.size > 0;
+  const compressReady = selectedAction === 'compress' && files.length === 1 && allReady;
+  const imageToPdfReady = selectedAction === 'convert' && ['jpg-to-pdf','png-to-pdf'].includes(transformChoice);
+  const cloudTransform = selectedAction === 'convert' && ['docx','pptx','xlsx'].includes(transformChoice);
+  const convertReady = selectedAction === 'convert' && ((['png','jpg','webp'].includes(transformChoice) && files.length === 1 && allReady) || imageToPdfReady || cloudTransform);
+
+  if(selectedAction === 'merge'){
+    els.execute.disabled = !mergeReady;
+    els.execute.textContent = 'Merge PDFs';
+  } else if(selectedAction === 'split'){
+    els.execute.disabled = !splitReady;
+    els.execute.textContent = splitReady ? `Extract ${selectedSplitPages.size} selected page${selectedSplitPages.size===1?'':'s'}` : 'Select pages to extract';
+  } else if(selectedAction === 'compress'){
+    els.execute.disabled = !compressReady;
+    els.execute.textContent = 'Compress PDF';
+  } else if(selectedAction === 'convert'){
+    els.execute.disabled = !convertReady;
+    els.execute.textContent = convertReady ? getTransformCTA() : 'Choose conversion';
+  } else {
+    els.execute.disabled = true;
+    els.execute.textContent = `${labels[selectedAction]} coming next`;
+  }
+}
+
+els.execute.onclick = async () => {
+  if(selectedAction==='merge') await mergePDFs();
+  if(selectedAction==='split') await splitPDF();
+  if(selectedAction==='compress') await compressPDF();
+  if(selectedAction==='convert'){
+    if(['jpg-to-pdf','png-to-pdf'].includes(transformChoice)){
+      if(els.imageInput){
+        els.imageInput.accept = transformChoice === 'jpg-to-pdf' ? 'image/jpeg,.jpg,.jpeg' : 'image/png,.png';
+        els.imageInput.value = '';
+        els.imageInput.click();
+      }
+      return;
+    }
+    if(['docx','pptx','xlsx'].includes(transformChoice)){ showCloudModal(transformChoice); return; }
+    await convertPDF();
+  }
+};
+els.continue.onclick = () => { els.resultArea.classList.remove('active'); selectedAction=null; renderActions(); };
+
+
+
+function initialiseSplitWorkspace(){
+  if(files.length !== 1 || files[0].status !== 'ready') return;
+  selectedSplitPages.clear();
+  syncRangeFromSelection();
+  renderSplitWorkspace();
+}
+
+function selectionToRangeText(pages){
+  const arr = [...pages].sort((a,b)=>a-b);
+  if(!arr.length) return '';
+  const parts = [];
+  let start = arr[0], prev = arr[0];
+  for(let i=1;i<=arr.length;i++){
+    const current = arr[i];
+    if(current === prev + 1){ prev = current; continue; }
+    parts.push(start === prev ? `${start}` : `${start}-${prev}`);
+    start = current; prev = current;
+  }
+  return parts.join(', ');
+}
+
+function syncRangeFromSelection(){
+  if(els.splitRanges) els.splitRanges.value = selectionToRangeText(selectedSplitPages);
+}
+
+function selectPagesByMode(mode){
+  const file = files[0];
+  if(!file || !file.pages) return;
+  selectedSplitPages.clear();
+  for(let p=1; p<=file.pages; p++){
+    if(mode === 'all' || (mode === 'odd' && p % 2 === 1) || (mode === 'even' && p % 2 === 0)) selectedSplitPages.add(p);
+  }
+  syncRangeFromSelection();
+  renderSplitWorkspace();
+  updateSettings();
+}
+
+function applyRangeInputToSelection(showMessage=false){
+  const file = files[0];
+  if(!file || !file.pages) return;
+  try{
+    const pages = parsePageRanges(els.splitRanges.value, file.pages);
+    selectedSplitPages = new Set(pages);
+    renderSplitWorkspace();
+    updateSettings();
+  }catch(err){
+    if(els.splitHelper) els.splitHelper.textContent = err.message;
+    if(showMessage) showToast(err.message);
+    selectedSplitPages.clear();
+    renderSplitWorkspace();
+    updateSettings();
+  }
+}
+
+function renderSplitWorkspace(){
+  if(selectedAction !== 'split' || !els.pageStrip) return;
+  const file = files[0];
+  if(!file || file.status !== 'ready' || !file.pages){
+    els.pageStrip.innerHTML = '<div class="panel-sub">Upload one valid PDF to preview pages.</div>';
+    return;
+  }
+  if(selectedSplitPages.size === 0){
+    if(els.splitSummary) els.splitSummary.textContent = `No pages selected from ${file.pages}. Choose thumbnails or use a range.`;
+  }else{
+    if(els.splitSummary) els.splitSummary.textContent = `${selectedSplitPages.size} of ${file.pages} page${selectedSplitPages.size===1?'':'s'} selected.`;
+  }
+  if(els.splitHelper) els.splitHelper.textContent = selectedSplitPages.size ? 'Click a page to include or exclude it. Use advanced range for faster bulk selection.' : 'Select at least one page to continue.';
+  els.pageStrip.innerHTML = Array.from({length:file.pages}, (_,i)=>{
+    const pageNo = i+1;
+    const selected = selectedSplitPages.has(pageNo);
+    const cached = splitThumbCache.get(`${file.id}:${pageNo}`);
+    return `<button type="button" class="page-tile ${selected?'selected':''}" data-page="${pageNo}" aria-pressed="${selected}">
+      <span class="page-check">✓</span>
+      ${cached ? `<img src="${cached}" alt="Page ${pageNo}" style="width:54px;height:76px;border-radius:8px;object-fit:cover;box-shadow:0 10px 22px rgba(0,0,0,.18);background:#fff;" />` : `<span class="page-skeleton">${pageNo}</span>`}
+      <span class="page-number">Page ${pageNo}</span>
+    </button>`;
+  }).join('');
+  els.pageStrip.querySelectorAll('.page-tile').forEach(tile => {
+    tile.onclick = () => {
+      const page = Number(tile.dataset.page);
+      if(selectedSplitPages.has(page)) selectedSplitPages.delete(page); else selectedSplitPages.add(page);
+      syncRangeFromSelection();
+      renderSplitWorkspace();
+      updateSettings();
+    };
+  });
+  renderSplitThumbnails(file);
+}
+
+let renderingSplitThumbsFor = null;
+async function renderSplitThumbnails(file){
+  if(!file || renderingSplitThumbsFor === file.id) return;
+  renderingSplitThumbsFor = file.id;
+  try{
+    const buf = await file.file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: buf.slice(0), password:'' }).promise;
+    const maxPages = Math.min(pdf.numPages, 80);
+    for(let p=1; p<=maxPages; p++){
+      const key = `${file.id}:${p}`;
+      if(splitThumbCache.has(key)) continue;
+      const page = await pdf.getPage(p);
+      const viewport = page.getViewport({ scale:.18 });
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = viewport.width; canvas.height = viewport.height;
+      await page.render({ canvasContext:ctx, viewport }).promise;
+      splitThumbCache.set(key, canvas.toDataURL('image/png'));
+      if(selectedAction === 'split' && files[0] && files[0].id === file.id) renderSplitWorkspace();
+      await new Promise(r=>setTimeout(r,5));
+    }
+    if(pdf.numPages > maxPages && els.splitHelper){
+      els.splitHelper.textContent = `Showing previews for the first ${maxPages} pages. You can still select later pages using the range input.`;
+    }
+  }catch(err){
+    if(els.splitHelper) els.splitHelper.textContent = 'Could not generate page previews for this PDF.';
+  }finally{
+    renderingSplitThumbsFor = null;
+  }
+}
+
+function parsePageRanges(input, totalPages){
+  const raw = (input || '').trim();
+  if(!raw) throw new Error('Enter at least one page or range.');
+  const pages = [];
+  const seen = new Set();
+  for(const part of raw.split(',')){
+    const token = part.trim();
+    if(!token) continue;
+    const match = token.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+    if(!match) throw new Error('Use page numbers and ranges like 1-3, 5, 8-10.');
+    let start = Number(match[1]);
+    let end = match[2] ? Number(match[2]) : start;
+    if(start < 1 || end < 1 || start > totalPages || end > totalPages) throw new Error(`Pages must be between 1 and ${totalPages}.`);
+    if(start > end) throw new Error('Page ranges must go from low to high, for example 2-5.');
+    for(let p=start; p<=end; p++){
+      if(!seen.has(p)){ seen.add(p); pages.push(p); }
+    }
+  }
+  if(!pages.length) throw new Error('Enter at least one valid page.');
+  return pages;
+}
+
+function validateSplitRanges(showMessage=true){
+  if(selectedAction !== 'split') return true;
+  const file = files[0];
+  if(!file || !file.pages) return false;
+  if(selectedSplitPages.size === 0){
+    if(els.splitHelper) els.splitHelper.textContent = 'Select at least one page to extract.';
+    if(showMessage) showToast('Select at least one page to extract.');
+    return false;
+  }
+  const invalid = [...selectedSplitPages].some(p => p < 1 || p > file.pages);
+  if(invalid){
+    if(els.splitHelper) els.splitHelper.textContent = `Selected pages must be between 1 and ${file.pages}.`;
+    if(showMessage) showToast(`Selected pages must be between 1 and ${file.pages}.`);
+    return false;
+  }
+  if(els.splitHelper) els.splitHelper.textContent = `${selectedSplitPages.size} page${selectedSplitPages.size===1?'':'s'} selected from ${file.pages}.`;
+  return true;
+}
+if(els.splitRanges){ els.splitRanges.addEventListener('input', () => { applyRangeInputToSelection(true); }); }
+if(els.selectAll) els.selectAll.onclick = () => selectPagesByMode('all');
+if(els.selectOdd) els.selectOdd.onclick = () => selectPagesByMode('odd');
+if(els.selectEven) els.selectEven.onclick = () => selectPagesByMode('even');
+if(els.clearPages) els.clearPages.onclick = () => { selectedSplitPages.clear(); syncRangeFromSelection(); renderSplitWorkspace(); updateSettings(); };
+
+async function splitPDF(){
+  revokeResult();
+  if(files.length !== 1){ showToast('Split works with one PDF at a time. Remove extra files or upload a single PDF.'); return; }
+  if(!validateSplitRanges(true)) return;
+
+  const item = files[0];
+  els.progressArea.classList.add('active');
+  els.resultArea.classList.remove('active');
+  els.execute.disabled = true;
+
+  try{
+    setProgress(12,'Reading document', item.name);
+    const bytes = await item.file.arrayBuffer();
+    const src = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption:false });
+    const total = src.getPageCount();
+    const selectedPages = [...selectedSplitPages].sort((a,b)=>a-b);
+
+    setProgress(35,'Extracting pages', `${selectedPages.length} page${selectedPages.length===1?'':'s'} selected`);
+    const outDoc = await PDFLib.PDFDocument.create();
+    for(let i=0;i<selectedPages.length;i++){
+      const pageNumber = selectedPages[i];
+      const [copied] = await outDoc.copyPages(src, [pageNumber - 1]);
+      outDoc.addPage(copied);
+      setProgress(35 + Math.round(((i+1)/selectedPages.length)*48), `Extracting page ${pageNumber}`, `${i+1} of ${selectedPages.length}`);
+      await new Promise(r=>setTimeout(r,45));
+    }
+
+    setProgress(92,'Finalising split PDF','Preparing download package');
+    const out = await outDoc.save();
+    const blob = new Blob([out], { type:'application/pdf' });
+    resultUrl = URL.createObjectURL(blob);
+    const filename = (els.output.value.trim() || 'Split Document').replace(/[\\/:*?"<>|]/g,'').slice(0,80) + '.pdf';
+    els.download.href = resultUrl; els.download.download = filename; els.open.href = resultUrl;
+    els.resultTitle.textContent = 'Selected pages extracted';
+    els.resultMeta.textContent = `${selectedPages.length} page${selectedPages.length===1?'':'s'} extracted from ${item.name} · ${fmt(blob.size)}`;
+    setProgress(100,'Complete','Your split PDF is ready.');
+    setTimeout(()=>{ els.progressArea.classList.remove('active'); els.resultArea.classList.add('active'); },450);
+  }catch(err){
+    els.progressArea.classList.remove('active');
+    showToast('Could not split this PDF. It may be encrypted, damaged, or unsupported.');
+  }finally{
+    updateSettings();
+  }
+}
+
+
+// Compression mode selection
+function bindCompressionOptions(){
+  document.querySelectorAll('.compress-option').forEach(btn => {
+    btn.onclick = () => {
+      compressionMode = btn.dataset.compress || 'balanced';
+      document.querySelectorAll('.compress-option').forEach(x => x.classList.toggle('active', x === btn));
+      updateSettings();
+    };
+  });
+}
+bindCompressionOptions();
+
+async function canvasToJpegBytes(canvas, quality){
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(blob => {
+      if(!blob) return reject(new Error('Could not create compressed image.'));
+      blob.arrayBuffer().then(resolve).catch(reject);
+    }, 'image/jpeg', quality);
+  });
+}
+
+async function compressLosslessPDF(item, useObjectStreams){
+  const bytes = await item.file.arrayBuffer();
+  const src = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption:false });
+  const outDoc = await PDFLib.PDFDocument.create();
+  const copied = await outDoc.copyPages(src, src.getPageIndices());
+  copied.forEach(p => outDoc.addPage(p));
+  outDoc.setTitle('');
+  outDoc.setAuthor('');
+  outDoc.setSubject('');
+  outDoc.setKeywords([]);
+  outDoc.setProducer('StitchPDF Browser Optimizer');
+  outDoc.setCreator('StitchPDF');
+  return await outDoc.save({ useObjectStreams });
+}
+
+async function compressRasterPDF(item, profile){
+  const srcBytes = await item.file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: srcBytes.slice(0), password:'' }).promise;
+  const outDoc = await PDFLib.PDFDocument.create();
+  const maxPages = pdf.numPages;
+  const quality = profile.quality;
+  const renderScale = profile.scale;
+
+  for(let i=1;i<=maxPages;i++){
+    const progress = 18 + Math.round((i-1)/maxPages*62);
+    setProgress(progress, `Optimising page ${i} of ${maxPages}`, profile.label);
+    const page = await pdf.getPage(i);
+    const pdfViewport = page.getViewport({ scale: 1 });
+    const viewport = page.getViewport({ scale: renderScale });
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d', { alpha:false });
+    canvas.width = Math.max(1, Math.floor(viewport.width));
+    canvas.height = Math.max(1, Math.floor(viewport.height));
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    await page.render({ canvasContext:ctx, viewport }).promise;
+    const jpgBytes = await canvasToJpegBytes(canvas, quality);
+    canvas.width = canvas.height = 0;
+    const jpg = await outDoc.embedJpg(jpgBytes);
+    const outPage = outDoc.addPage([pdfViewport.width, pdfViewport.height]);
+    outPage.drawImage(jpg, { x:0, y:0, width:pdfViewport.width, height:pdfViewport.height });
+  }
+  outDoc.setProducer('StitchPDF Browser Compressor');
+  outDoc.setCreator('StitchPDF');
+  return await outDoc.save({ useObjectStreams:true });
+}
+
+async function bestRasterCompression(item){
+  const original = item.size;
+  const profiles = [
+    { scale:0.72, quality:0.52, label:'Creating smaller image-based PDF' },
+    { scale:0.58, quality:0.42, label:'Trying stronger size reduction' }
+  ];
+  let best = null;
+  for(const profile of profiles){
+    const out = await compressRasterPDF(item, profile);
+    if(!best || out.byteLength < best.byteLength) best = out;
+    if(out.byteLength < original * 0.92) break;
+  }
+  return best;
+}
+
+function showDownloadRow(show){
+  const row = els.download?.closest('.download-row');
+  if(row) row.style.display = show ? 'flex' : 'none';
+}
+
+async function compressPDF(){
+  revokeResult();
+  showDownloadRow(true);
+  if(files.length !== 1){ showToast('Compress works with one PDF at a time.'); return; }
+  const item = files[0];
+  if(item.status !== 'ready'){ showToast('Wait for the PDF to finish analysis first.'); return; }
+
+  els.progressArea.classList.add('active');
+  els.resultArea.classList.remove('active');
+  els.execute.disabled = true;
+
+  try{
+    setProgress(10,'Reading document', item.name);
+    let out;
+    let modeLabel = 'lossless optimisation';
+
+    if(compressionMode === 'smaller'){
+      modeLabel = 'smaller-file image optimisation';
+      out = await bestRasterCompression(item);
+    } else if(compressionMode === 'balanced'){
+      setProgress(36,'Rebuilding structure','Running lossless object-stream optimisation');
+      out = await compressLosslessPDF(item, true);
+    } else {
+      setProgress(36,'Rebuilding safely','Preserving maximum document fidelity');
+      out = await compressLosslessPDF(item, false);
+    }
+
+    setProgress(90,'Checking output size','StitchPDF only keeps a result if it is smaller than the original.');
+    const original = item.size;
+    const finalSize = out.byteLength;
+    const diff = original - finalSize;
+    const pct = Math.round((diff / original) * 100);
+
+    if(finalSize < original){
+      const blob = new Blob([out], { type:'application/pdf' });
+      resultUrl = URL.createObjectURL(blob);
+      const filename = (els.output.value.trim() || 'Compressed Document').replace(/[\\/:*?"<>|]/g,'').slice(0,80) + '.pdf';
+      els.download.href = resultUrl; els.download.download = filename; els.open.href = resultUrl;
+      showDownloadRow(true);
+      els.resultTitle.textContent = 'Compressed PDF ready';
+      els.resultMeta.textContent = `${fmt(original)} → ${fmt(finalSize)} · ${pct}% smaller · ${modeLabel}`;
+      setProgress(100,'Complete',`${pct}% smaller than the original file.`);
+    } else {
+      showDownloadRow(false);
+      els.resultTitle.textContent = 'No smaller version created';
+      els.resultMeta.textContent = `Original kept at ${fmt(original)}. The selected compression mode would have produced ${fmt(finalSize)}, so StitchPDF did not generate a larger download.`;
+      setProgress(100,'Original kept','This PDF is already compact for the selected mode. Try a scanned/image-heavy PDF for stronger reduction.');
+    }
+    setTimeout(()=>{ els.progressArea.classList.remove('active'); els.resultArea.classList.add('active'); },450);
+  }catch(err){
+    console.error(err);
+    els.progressArea.classList.remove('active');
+    showToast('Could not compress this PDF. It may be encrypted, damaged, or unsupported.');
+  }finally{
+    updateSettings();
+  }
+}
+
+
+
+// Convert workspace V2 selection
+function getTransformLabel(choice){
+  const labels = {
+    png:'PDF → PNG', jpg:'PDF → JPG', webp:'PDF → WebP',
+    docx:'PDF → Word', pptx:'PDF → PowerPoint', xlsx:'PDF → Excel',
+    'word-to-pdf':'Word → PDF', 'jpg-to-pdf':'JPG → PDF', 'png-to-pdf':'PNG → PDF'
+  };
+  return labels[choice] || 'PDF → PNG';
+}
+function getTransformCTA(){
+  if(transformChoice === 'jpg-to-pdf' || transformChoice === 'png-to-pdf') return 'Choose images';
+  if(['docx','pptx','xlsx'].includes(transformChoice)) return 'Advanced conversion';
+  if(transformChoice === 'word-to-pdf') return 'Coming soon';
+  return `Convert to ${String(transformChoice).toUpperCase()}`;
+}
+function updateConvertNote(){
+  const note = document.getElementById('convertNote');
+  const rangeBlock = document.getElementById('convertRangeBlock');
+  if(!note) return;
+  if(['png','jpg','webp'].includes(transformChoice)){
+    if(rangeBlock) rangeBlock.style.display = 'block';
+    note.textContent = `Selected: ${getTransformLabel(transformChoice)}. Browser-native conversion exports pages into a ZIP package.`;
+  }else if(transformChoice === 'jpg-to-pdf' || transformChoice === 'png-to-pdf'){
+    if(rangeBlock) rangeBlock.style.display = 'none';
+    note.textContent = `Selected: ${getTransformLabel(transformChoice)}. Choose images to create a clean multi-page PDF.`;
+  }else{
+    if(rangeBlock) rangeBlock.style.display = 'none';
+    note.textContent = `Selected: ${getTransformLabel(transformChoice)}. This requires the advanced cloud reconstruction engine.`;
+  }
+}
+function showCloudModal(choice){
+  if(!els.cloudModal) return;
+  const label = getTransformLabel(choice);
+  if(els.cloudTitle) els.cloudTitle.textContent = `${label} · Advanced conversion`;
+  if(els.cloudCopy) els.cloudCopy.textContent = 'This conversion requires cloud document reconstruction, OCR processing, layout rebuilding, and secure temporary processing workers.';
+  els.cloudModal.classList.add('active');
+}
+function bindConvertOptions(){
+  document.querySelectorAll('.transform-card').forEach(btn => {
+    btn.onclick = () => {
+      if(btn.classList.contains('soon')) return;
+      const capability = btn.dataset.capability;
+      transformChoice = btn.dataset.transform || 'png';
+      if(['png','jpg','webp'].includes(transformChoice)) convertFormat = transformChoice;
+      document.querySelectorAll('.transform-card').forEach(x => x.classList.toggle('active', x === btn));
+      updateConvertNote();
+      if(capability === 'cloud') showCloudModal(transformChoice);
+      if(capability === 'images'){
+        if(els.imageInput){
+          els.imageInput.accept = transformChoice === 'jpg-to-pdf' ? 'image/jpeg,.jpg,.jpeg' : 'image/png,.png';
+          els.imageInput.value = '';
+          els.imageInput.click();
+        }
+      }
+      updateSettings();
+    };
+  });
+  updateConvertNote();
+}
+bindConvertOptions();
+
+function canvasToBlob(canvas, type, quality){
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Could not convert page.')), type, quality);
+  });
+}
+
+async function convertPDF(){
+  if(!['png','jpg','webp'].includes(transformChoice)){
+    if(['docx','pptx','xlsx'].includes(transformChoice)) showCloudModal(transformChoice);
+    return;
+  }
+  revokeResult();
+  showDownloadRow(true);
+  if(files.length !== 1){ showToast('Convert works with one PDF at a time.'); return; }
+  const item = files[0];
+  if(item.status !== 'ready'){ showToast('Wait for the PDF to finish analysis first.'); return; }
+
+  els.progressArea.classList.add('active');
+  els.resultArea.classList.remove('active');
+  els.execute.disabled = true;
+
+  try{
+    const rangeValue = (els.convertRanges?.value || 'all').trim();
+    const pages = rangeValue.toLowerCase() === 'all' || rangeValue === ''
+      ? Array.from({ length:item.pages }, (_,i)=>i+1)
+      : parsePageRanges(rangeValue, item.pages);
+
+    setProgress(8,'Reading PDF', item.name);
+    const bytes = await item.file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: bytes.slice(0), password:'' }).promise;
+    const zip = new JSZip();
+    const format = ['jpg','webp'].includes(convertFormat) ? convertFormat : 'png';
+    const mime = format === 'jpg' ? 'image/jpeg' : format === 'webp' ? 'image/webp' : 'image/png';
+    const baseName = (els.output.value.trim() || 'Converted Pages').replace(/[\\/:*?"<>|]/g,'').slice(0,80) || 'Converted Pages';
+
+    for(let i=0;i<pages.length;i++){
+      const pageNumber = pages[i];
+      setProgress(12 + Math.round((i/pages.length)*74), `Converting page ${pageNumber}`, `${i+1} of ${pages.length}`);
+      const page = await pdf.getPage(pageNumber);
+      const viewport = page.getViewport({ scale:2 });
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d', { alpha:false });
+      canvas.width = Math.floor(viewport.width);
+      canvas.height = Math.floor(viewport.height);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      await page.render({ canvasContext:ctx, viewport }).promise;
+      const blob = await canvasToBlob(canvas, mime, format === 'jpg' ? 0.86 : undefined);
+      canvas.width = canvas.height = 0;
+      zip.file(`${baseName}-page-${String(pageNumber).padStart(3,'0')}.${format}`, blob);
+      await new Promise(r=>setTimeout(r,35));
+    }
+
+    setProgress(90,'Packaging images','Creating ZIP download');
+    const zipBlob = await zip.generateAsync({ type:'blob', compression:'DEFLATE', compressionOptions:{ level:6 } }, meta => {
+      setProgress(90 + Math.round(meta.percent/10), 'Packaging images', `${Math.round(meta.percent)}%`);
+    });
+    resultUrl = URL.createObjectURL(zipBlob);
+    els.download.href = resultUrl;
+    els.download.download = `${baseName}-${format}-pages.zip`;
+    els.open.href = resultUrl;
+    els.resultTitle.textContent = `Converted to ${format.toUpperCase()}`;
+    els.resultMeta.textContent = `${pages.length} page${pages.length===1?'':'s'} exported as ${format.toUpperCase()} images · ${fmt(zipBlob.size)}`;
+    setProgress(100,'Complete','Your converted pages are ready.');
+    setTimeout(()=>{ els.progressArea.classList.remove('active'); els.resultArea.classList.add('active'); },450);
+  }catch(err){
+    console.error(err);
+    els.progressArea.classList.remove('active');
+    showToast(err.message || 'Could not convert this PDF. It may be encrypted, damaged, or unsupported.');
+  }finally{
+    updateSettings();
+  }
+}
+
+
+async function loadImageFile(file){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error(`Could not read ${file.name}.`));
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+async function createPDFFromImages(imageFiles, mode){
+  const allowed = mode === 'png-to-pdf'
+    ? imageFiles.filter(f => f.type === 'image/png' || f.name.toLowerCase().endsWith('.png'))
+    : imageFiles.filter(f => f.type === 'image/jpeg' || /\.(jpe?g)$/i.test(f.name));
+  if(!allowed.length){ showToast(mode === 'png-to-pdf' ? 'Choose PNG images to create a PDF.' : 'Choose JPG images to create a PDF.'); return; }
+  revokeResult();
+  showDownloadRow(true);
+  els.progressArea.classList.add('active');
+  els.resultArea.classList.remove('active');
+  try{
+    const pdf = await PDFLib.PDFDocument.create();
+    const baseName = (els.output.value.trim() || 'Image Document').replace(/[\\/:*?"<>|]/g,'').slice(0,80) || 'Image Document';
+    for(let i=0;i<allowed.length;i++){
+      const file = allowed[i];
+      setProgress(8 + Math.round((i/allowed.length)*78), `Adding image ${i+1}`, file.name);
+      const bytes = await file.arrayBuffer();
+      const embedded = mode === 'png-to-pdf' ? await pdf.embedPng(bytes) : await pdf.embedJpg(bytes);
+      const page = pdf.addPage([embedded.width, embedded.height]);
+      page.drawImage(embedded, { x:0, y:0, width:embedded.width, height:embedded.height });
+      await new Promise(r=>setTimeout(r,30));
+    }
+    setProgress(92,'Building PDF','Creating download');
+    const out = await pdf.save({ useObjectStreams:true });
+    const blob = new Blob([out], { type:'application/pdf' });
+    resultUrl = URL.createObjectURL(blob);
+    els.download.href = resultUrl;
+    els.download.download = `${baseName}.pdf`;
+    els.open.href = resultUrl;
+    els.resultTitle.textContent = `${mode === 'png-to-pdf' ? 'PNG' : 'JPG'} to PDF ready`;
+    els.resultMeta.textContent = `${allowed.length} image${allowed.length===1?'':'s'} converted · ${fmt(blob.size)}`;
+    setProgress(100,'Complete','Your PDF is ready.');
+    setTimeout(()=>{ els.progressArea.classList.remove('active'); els.resultArea.classList.add('active'); },450);
+  }catch(err){
+    console.error(err);
+    els.progressArea.classList.remove('active');
+    showToast(err.message || 'Could not create PDF from images.');
+  }finally{
+    updateSettings();
+  }
+}
+
+async function mergePDFs(){
+  revokeResult();
+  els.progressArea.classList.add('active'); els.resultArea.classList.remove('active'); els.execute.disabled = true;
+  try{
+    const merged = await PDFLib.PDFDocument.create();
+    for(let i=0;i<files.length;i++){
+      const item = files[i];
+      setProgress(Math.round((i/files.length)*85), `Stitching ${i+1} of ${files.length}`, item.name);
+      const bytes = await item.file.arrayBuffer();
+      const src = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption:false });
+      const copied = await merged.copyPages(src, src.getPageIndices());
+      copied.forEach(p=>merged.addPage(p));
+      await new Promise(r=>setTimeout(r,120));
+    }
+    setProgress(94,'Finalising document','Preparing download package');
+    const out = await merged.save();
+    const blob = new Blob([out], { type:'application/pdf' });
+    resultUrl = URL.createObjectURL(blob);
+    const filename = (els.output.value.trim() || 'Merged Document').replace(/[\\/:*?"<>|]/g,'').slice(0,80) + '.pdf';
+    els.download.href = resultUrl; els.download.download = filename; els.open.href = resultUrl;
+    els.resultTitle.textContent = 'Merged PDF ready';
+    els.resultMeta.textContent = `${files.length} PDFs stitched into one document · ${fmt(blob.size)}`;
+    setProgress(100,'Complete','Your merged PDF is ready.');
+    setTimeout(()=>{ els.progressArea.classList.remove('active'); els.resultArea.classList.add('active'); },450);
+  }catch(err){
+    els.progressArea.classList.remove('active');
+    showToast('Could not merge one or more PDFs. The file may be encrypted, damaged, or unsupported.');
+    const target = files.find(f=>f.status==='ready');
+    if(target){ target.status='invalid'; target.error='Merge failed for this file. Try a different PDF or unlock it first.'; render(); }
+  }finally{ updateSettings(); }
+}
+function setProgress(p,label,sub){ els.progressBar.style.width = p+'%'; els.progressLabel.textContent=label; els.progressSub.textContent=sub; }
+function revokeResult(){ if(resultUrl){ URL.revokeObjectURL(resultUrl); resultUrl=null; } }
+
+// premium cursor glow and tactile upload
+const app = document.getElementById('app'); const glow = document.getElementById('cursorGlow');
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  app.addEventListener('mousemove', e=>{ const r=app.getBoundingClientRect(); glow.style.left=(e.clientX-r.left)+'px'; glow.style.top=(e.clientY-r.top)+'px'; });
+  els.zone.addEventListener('mousemove', e=>{ const r=els.zone.getBoundingClientRect(); const x=e.clientX-r.left, y=e.clientY-r.top; els.zone.style.transform=`perspective(1200px) rotateX(${((y/r.height)-.5)*-4}deg) rotateY(${((x/r.width)-.5)*4}deg) translateY(-2px)`; });
+  els.zone.addEventListener('mouseleave',()=>els.zone.style.transform='');
+  document.querySelectorAll('button').forEach(b=>{ b.addEventListener('mousemove',e=>{ const r=b.getBoundingClientRect(); const x=e.clientX-r.left-r.width/2, y=e.clientY-r.top-r.height/2; b.style.transform=`translate(${x*.08}px,${y*.12}px)`; }); b.addEventListener('mouseleave',()=>b.style.transform=''); });
+}
+</script>
+
+<!-- Deployment note for Vercel/Cloudflare: configure these HTTP headers outside HTML:
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+-->
+</body>
+</html>
